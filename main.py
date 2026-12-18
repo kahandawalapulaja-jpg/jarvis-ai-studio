@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 APP_NAME = "JARVIS AI"
 CREATOR = "Pulaja Kahandawala"
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 ACCESS_PASSWORD = os.getenv("SITE_ACCESS_PASSWORD", "").strip()
 PUBLIC_URL = os.getenv("PUBLIC_SITE_URL", "").rstrip("/")
 if os.getenv("ENVIRONMENT") == "production" and not ACCESS_PASSWORD:
