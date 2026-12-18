@@ -2,31 +2,17 @@ services:
   - type: web
     name: jarvis-ai-studio
     runtime: python
-    buildCommand: tar -xzf JARVIS_AI_STUDIO_v1.4.tar.gz && pip install -r JARVIS_AI_STUDIO/requirements.txt
-    startCommand: cd JARVIS_AI_STUDIO && uvicorn main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /healthz
     envVars:
-      - key: APP_NAME
-        value: JARVIS AI
-      - key: CREATOR_NAME
-        value: Pulaja Kahandawala
       - key: ENVIRONMENT
         value: production
-      - key: DEFAULT_PROVIDER
-        value: gemini
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-2.5-flash
       - key: GEMINI_API_KEY
         sync: false
       - key: SITE_ACCESS_PASSWORD
         sync: false
       - key: PUBLIC_SITE_URL
         sync: false
-      - key: GOOGLE_SITE_VERIFICATION
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: OPENAI_MODEL
-        value: gpt-6.2-sol
-      - key: ENABLE_PC_CONTROL
-        value: "false"
