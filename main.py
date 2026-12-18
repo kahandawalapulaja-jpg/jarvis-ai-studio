@@ -112,7 +112,7 @@ User memory: {body.memory}"""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     try:
         async with httpx.AsyncClient(timeout=90) as client:
-            response = await client.post(url, params={"key": API_KEY}, json=payload)
+            response = await client.post(url, headers={"x-goog-api-key": API_KEY}, json=payload)
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPStatusError as exc:
