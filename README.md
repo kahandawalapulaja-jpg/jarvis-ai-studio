@@ -1,29 +1,32 @@
 # JARVIS AI
 
-**Created by Pulaja Kahandawala · Sri Lanka**
+**Created by Pulaja Kahandawala · Sri Lanka 🇱🇰**
 
-JARVIS AI is an independent AI assistant project with Sinhala-first and English support. It includes chat, coding, study, writing, idea, and planning modes.
+JARVIS AI is an independent Sinhala-first AI assistant project with English support. The web app includes general chat, coding, study, writing and idea modes, browser chat history, and optional Google Search grounding.
 
-## Source package
+## Files
 
-The complete tested application source is stored in `JARVIS_AI_STUDIO_v1.4.zip`. The Render Blueprint at the repository root extracts this package during deployment.
+- `main.py` — FastAPI website and AI chat backend.
+- `requirements.txt` — Python dependencies.
+- `render.yaml` — Render deployment Blueprint.
 
-## Deploy
+## Deploy to Render
 
-1. Connect this private GitHub repository to Render.
-2. Create a Blueprint deployment from the repository.
-3. Add the required secret environment variables in Render:
-   - `GEMINI_API_KEY`
-   - `SITE_ACCESS_PASSWORD` (use a long, unique password)
-   - `PUBLIC_SITE_URL` (set after Render assigns the public URL)
-   - `GOOGLE_SITE_VERIFICATION` (optional; set after Search Console verification)
-4. Deploy and test the landing page, private AI application, and health endpoint.
-5. Submit `https://YOUR-DOMAIN/sitemap.xml` in Google Search Console.
+1. Open Render and connect this private GitHub repository.
+2. Choose **New → Blueprint** and select this repository.
+3. Before deploying, add the secret values requested by Render:
+   - `GEMINI_API_KEY` — create in Google AI Studio. Keep it secret.
+   - `SITE_ACCESS_PASSWORD` — choose a long, unique private beta password.
+   - `PUBLIC_SITE_URL` — add the Render URL after the first deployment, then redeploy.
+4. Deploy. The public home page is available at `/`; the AI chat is at `/app`.
+5. Test `/healthz`, then add the public URL to Google Search Console and submit `/sitemap.xml`.
 
-Never commit API keys, passwords, `.env`, or virtual-environment folders.
+The AI application and API are protected by HTTP Basic authentication in production. The username is `jarvis`; use the password set in Render. Do not share it publicly.
 
-## Important
+## Privacy and safety
 
-The public deployment keeps the AI application behind a private beta password until individual user accounts, usage limits, and billing controls are added. Local Windows PC control is disabled in production.
+Never commit API keys, passwords, `.env`, or virtual-environment folders. The public server does not control a visitor's private laptop. Do not enable remote computer control on public hosting.
 
-This project does not claim ownership of third-party AI models or services.
+The project uses third-party AI services where configured. It does not claim ownership of Google's or other providers' models. AI answers can be wrong; verify important information.
+
+**Project creator: Pulaja Kahandawala.**
