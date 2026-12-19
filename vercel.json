@@ -5,7 +5,7 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/((?!api/|assets/|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|google[^/]*\\.html).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
