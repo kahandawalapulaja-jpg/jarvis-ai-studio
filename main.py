@@ -11,13 +11,13 @@ APP_NAME = "JARVIS AI"
 CREATOR = "Pulaja Kahandawala"
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-ACCESS_PASSWORD = os.getenv("SITE_ACCESS_PASSWORD", "").strip()
+IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
 PUBLIC_URL = os.getenv("PUBLIC_SITE_URL", "").rstrip("/")
-if os.getenv("ENVIRONMENT") == "production" and not ACCESS_PASSWORD:
-    raise RuntimeError("Set SITE_ACCESS_PASSWORD in Render Environment before deploying.")
 
-app = FastAPI(title=APP_NAME, version="1.5.0")
+app = FastAPI(title=APP_NAME, version="2.0.0")
 buckets = defaultdict(deque)
+daily_buckets = defaultdict(deque)
+image_buckets = defaultdict(deque)
 
 class ChatBody(BaseModel):
     message: str = Field(min_length=1, max_length=6000)
@@ -27,23 +27,12 @@ class ChatBody(BaseModel):
     mode: Literal["chat", "coding", "study", "writing", "ideas"] = "chat"
 
 @app.middleware("http")
-async def protect_beta(request: Request, call_next):
-    if request.url.path == "/app" or request.url.path.startswith("/api/"):
-        if ACCESS_PASSWORD:
-            from fastapi.responses import PlainTextResponse
-            from base64 import b64decode
-            auth = request.headers.get("authorization", "")
-            try:
-                user, password = b64decode(auth.split(" ", 1)[1]).decode().split(":", 1) if auth.startswith("Basic ") else ("", "")
-            except Exception:
-                user, password = "", ""
-            if user != "jarvis" or password != ACCESS_PASSWORD:
-                return PlainTextResponse("JARVIS Private Beta. Enter the access username and password.", status_code=401,
-                    headers={"WWW-Authenticate": 'Basic realm="JARVIS AI Beta"'})
+async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
 def reply_language(text: str) -> str:
@@ -65,7 +54,7 @@ async def app_page():
 
 @app.get("/healthz")
 async def healthz():
-    return {"ok": True, "version": "1.5.0"}
+    return {"ok": True, "version": "2.0.0"}
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots(request: Request):
@@ -132,6 +121,39 @@ User memory: {body.memory}"""
     if not answer: raise HTTPException(502, "JARVIS වෙතින් පිළිතුරක් ලැබුණේ නැහැ.")
     return {"answer": answer, "creator": CREATOR, "model": MODEL}
 
-APP_HTML = """<!doctype html><html lang="si"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JARVIS AI Chat</title><style>*{box-sizing:border-box}body{margin:0;background:#07111f;color:#eef7ff;font-family:Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{color:#75d8ff}small,.muted{color:#9bb2c7}.panel{background:#102035;border:1px solid #294660;border-radius:16px;padding:16px;margin:14px 0}#chat{height:55vh;overflow:auto}.msg{white-space:pre-wrap;line-height:1.65;padding:14px;margin:10px 0;border-radius:12px;background:#172b42}.user{border-left:3px solid #75d8ff}.bot{border-left:3px solid #2bc59a}textarea{width:100%;min-height:80px;background:#07111f;color:white;border:1px solid #42617e;border-radius:10px;padding:12px;font:16px Arial}button,select{padding:12px;border:0;border-radius:9px;background:#27b8e8;color:#00121e;font-weight:bold;cursor:pointer}select{background:#1b344d;color:white;border:1px solid #42617e}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row label{display:flex;gap:7px;align-items:center}.credit{text-align:center;margin:30px;color:#91a8bb;font-size:13px}a{color:#75d8ff}</style></head><body><div class="wrap"><div class="top"><div><h1>JARVIS AI</h1><div class="muted">Created by Pulaja Kahandawala · Sri Lanka 🇱🇰</div></div><button id="clear">නව කතාබහක්</button></div><div class="panel row"><label>මාදිලිය <select id="mode"><option value="chat">සාමාන්‍ය කතාබහ</option><option value="coding">කේතකරණය</option><option value="study">ඉගෙනීම</option><option value="writing">ලිවීම</option><option value="ideas">අදහස්</option></select></label><label><input id="search" type="checkbox"> Google සෙවුම (ගාස්තු ඇතිවිය හැක)</label></div><div id="chat" class="panel"><p class="muted">ආයුබෝවන්! මම JARVIS. ඔයාට මොනවද දැනගන්න ඕනේ?</p></div><div class="panel"><textarea id="input" placeholder="ඔයාගේ ප්‍රශ්නය මෙතැන ලියන්න..."></textarea><div class="row" style="margin-top:10px"><button id="send">යවන්න</button><span id="status" class="muted"></span></div></div><p class="credit">JARVIS AI · Created by Pulaja Kahandawala</p></div><script>
-const $=id=>document.getElementById(id);let history=JSON.parse(localStorage.getItem('jv-history')||'[]');let memory=localStorage.getItem('jv-memory')||'මගේ නම Pulaja Kahandawala. සිංහලෙන් අහන විට සිංහලෙන්ම පිළිතුරු දෙන්න. වැරදි තොරතුරු හදාගෙන කියන්න එපා.';function draw(){ $('chat').innerHTML='';history.forEach(m=>{let d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=(m.role==='user'?'ඔයා: ':'JARVIS: ')+m.content;$('chat').append(d)});$('chat').scrollTop=$('chat').scrollHeight}draw();$('clear').onclick=()=>{history=[];localStorage.setItem('jv-history','[]');draw()};async function send(){let text=$('input').value.trim();if(!text)return;$('input').value='';history.push({role:'user',content:text});draw();$('send').disabled=true;$('status').textContent='JARVIS පිළිතුර සකස් කරමින්...';try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(0,-1).slice(-16),memory,mode:$('mode').value,web_search:$('search').checked})});let data=await r.json();if(!r.ok)throw new Error(data.detail||'දෝෂයක් ඇතිවුණා');history.push({role:'assistant',content:data.answer});localStorage.setItem('jv-history',JSON.stringify(history.slice(-60)));draw();$('status').textContent='';}catch(e){history.push({role:'assistant',content:'දෝෂය: '+e.message});draw();$('status').textContent='';}finally{$('send').disabled=false;$('input').focus()}}$('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}})
-</script></body></html>"""
+class ImageBody(BaseModel):
+    prompt: str = Field(min_length=3, max_length=1200)
+
+@app.post("/api/image")
+async def generate_image(body: ImageBody, request: Request):
+    if not API_KEY:
+        raise HTTPException(503, "JARVIS AI තවම සකස් කර නැහැ. හිමිකරු Gemini API Key එක එක් කළ යුතුයි.")
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    while image_buckets[ip] and now - image_buckets[ip][0] > 86400:
+        image_buckets[ip].popleft()
+    if len(image_buckets[ip]) >= 5:
+        raise HTTPException(429, "දිනකට එක් ජාලයකින් රූප 5ක් පමණයි. හෙට නැවත උත්සාහ කරන්න.")
+    image_buckets[ip].append(now)
+    payload = {"contents":[{"role":"user","parts":[{"text":"Generate one high-quality original image, not only a description. User request: "+body.prompt}]}],"generationConfig":{"responseModalities":["TEXT","IMAGE"],"candidateCount":1}}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{IMAGE_MODEL}:generateContent"
+    try:
+        async with httpx.AsyncClient(timeout=180) as client:
+            response = await client.post(url, headers={"x-goog-api-key":API_KEY}, json=payload)
+            response.raise_for_status()
+            data = response.json()
+    except httpx.HTTPStatusError as exc:
+        detail = "රූපය සෑදීමේ සේවාවේ දෝෂයක්. API billing සහ image model access පරීක්ෂා කරන්න."
+        try: detail = exc.response.json().get("error",{}).get("message",detail)
+        except Exception: pass
+        raise HTTPException(502,detail)
+    except httpx.RequestError:
+        raise HTTPException(503,"රූප සේවාවට සම්බන්ධ විය නොහැක. නැවත උත්සාහ කරන්න.")
+    parts = data.get("candidates",[{}])[0].get("content",{}).get("parts",[])
+    for part in parts:
+        inline = part.get("inlineData") or part.get("inline_data")
+        if inline and inline.get("data"):
+            mime = inline.get("mimeType") or inline.get("mime_type") or "image/png"
+            note = next((p.get("text","") for p in parts if p.get("text")),"ඔයාගේ රූපය සූදානම්!")
+            return {"image":"data:"+mime+";base64,"+inline["data"],"text":note}
+    raise HTTPException(502,"AI වෙතින් රූපයක් ලැබුණේ නැහැ. වෙනත් විස්තරයක් සමඟ නැවත උත්සාහ කරන්න.")
