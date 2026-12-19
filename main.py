@@ -76,6 +76,12 @@ async def chat(body: ChatBody, request: Request):
     if len(buckets[ip]) >= 8:
         raise HTTPException(429, "විනාඩියකට පණිවිඩ 8ක් පමණයි. මඳක් පසුව නැවත උත්සාහ කරන්න.")
     buckets[ip].append(now)
+    day_now = time.time()
+    while daily_buckets[ip] and day_now - daily_buckets[ip][0] > 86400:
+        daily_buckets[ip].popleft()
+    if len(daily_buckets[ip]) >= 100:
+        raise HTTPException(429, "අද භාවිත සීමාවට පැමිණ තිබෙනවා. හෙට නැවත උත්සාහ කරන්න.")
+    daily_buckets[ip].append(day_now)
     mode_prompts = {
         "chat": "Answer the user's exact question accurately and naturally.",
         "coding": "Act as a careful programming tutor. Give working code and beginner-friendly steps. Never claim you ran code unless you did.",
