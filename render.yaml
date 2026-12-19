@@ -10,9 +10,9 @@ services:
         value: production
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
+      - key: GEMINI_IMAGE_MODEL
+        value: gemini-3.1-flash-image
       - key: GEMINI_API_KEY
-        sync: false
-      - key: SITE_ACCESS_PASSWORD
         sync: false
       - key: PUBLIC_SITE_URL
         sync: false
