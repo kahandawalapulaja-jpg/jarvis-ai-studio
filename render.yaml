@@ -1,16 +1,23 @@
 services:
   - type: web
     name: jarvis-ai-studio
-    runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: node server.ts
     healthCheckPath: /healthz
     envVars:
-      - key: ENVIRONMENT
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
         value: production
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-helium
       - key: GEMINI_IMAGE_MODEL
         value: gemini-3.1-flash-image
       - key: GEMINI_API_KEY
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
         sync: false

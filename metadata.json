@@ -1,0 +1,8 @@
+{
+  "name": "JARVIS AI",
+  "description": "Sinhala-first AI assistant from Sri Lanka with English and Singlish support for chat, coding, study, writing, ideas, Google Search grounding, and AI image generation. Created by Pulaja Kahandawala.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
