@@ -2,31 +2,30 @@
 
 **Created by Pulaja Kahandawala · Sri Lanka 🇱🇰**
 
-JARVIS AI is an independent Sinhala-first AI assistant project with English support. The web app includes general chat, coding, study, writing and idea modes, browser chat history, and optional Google Search grounding.
+JARVIS AI is an independent Sinhala-first AI assistant website with English and Singlish support.
 
-## Files
+## Features
+- General AI chat, coding, study, writing and idea modes.
+- Optional Google Search grounding for current information.
+- AI image generation using a separate Gemini image model.
+- Personal greeting by the visitor's chosen name.
+- Conversation history and optional memory stored in that visitor's browser.
+- Responsive design for phones and computers.
+- Public landing page and public chat interface.
 
-- `main.py` — FastAPI website and AI chat backend.
-- `requirements.txt` — Python dependencies.
-- `render.yaml` — Render deployment Blueprint.
+## Deploy on Render
+1. Create a Render Blueprint from this GitHub repository.
+2. Add GEMINI_API_KEY as a secret environment variable in Render. Create the key in Google AI Studio and keep it private.
+3. Deploy the service. The app uses gemini-3.8-flash for chat and gemini-3.1-flash-image for image generation.
+4. Add the final Render URL to PUBLIC_SITE_URL after the first deploy if desired.
 
-## Deploy to Render
-
-1. Open Render and connect this private GitHub repository.
-2. Choose **New → Blueprint** and select this repository.
-3. Before deploying, add the secret values requested by Render:
-   - `GEMINI_API_KEY` — create in Google AI Studio. Keep it secret.
-   - `SITE_ACCESS_PASSWORD` — choose a long, unique private beta password.
-   - `PUBLIC_SITE_URL` — add the Render URL after the first deployment, then redeploy.
-4. Deploy. The public home page is available at `/`; the AI chat is at `/app`.
-5. Test `/healthz`, then add the public URL to Google Search Console and submit `/sitemap.xml`.
-
-The AI application and API are protected by HTTP Basic authentication in production. The username is `jarvis`; use the password set in Render. Do not share it publicly.
+No access password is required for visitors. Public use is rate-limited by IP (chat: 8 requests/minute and 100/day; image generation: 5/day per IP). These are basic safeguards, not a guarantee against abuse. A public AI website can incur API charges; set budget alerts and quotas in the provider account before sharing widely. Image generation and Google Search grounding may have separate usage costs and availability limits.
 
 ## Privacy and safety
-
-Never commit API keys, passwords, `.env`, or virtual-environment folders. The public server does not control a visitor's private laptop. Do not enable remote computer control on public hosting.
-
-The project uses third-party AI services where configured. It does not claim ownership of Google's or other providers' models. AI answers can be wrong; verify important information.
+- Visitor names, chat history and optional memory are stored in that visitor's own browser local storage. They are not synced across devices or shared as an account.
+- Do not enter passwords, private keys, personal secrets or sensitive information into the chat.
+- The website cannot control a visitor's laptop or access their files.
+- AI answers and generated images may be inaccurate or unsuitable. Verify important information and supervise use by children.
+- Never commit API keys, passwords, .env, or virtual-environment folders.
 
 **Project creator: Pulaja Kahandawala.**
