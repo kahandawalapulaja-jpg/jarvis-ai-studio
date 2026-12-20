@@ -1,7 +1,13 @@
-import type { ChatMessage, Conversation, UserProfile } from "../types.ts";
+import type {
+  ChatMessage,
+  Conversation,
+  ImageHistoryItem,
+  UserProfile,
+} from "../types.ts";
 
 const PROFILE_KEY = "jv-profile-v2";
 const CONVS_KEY = "jv-conversations-v2";
+const IMAGES_KEY = "jv-images-v1";
 const LEGACY_NAME_KEY = "jv-name";
 const LEGACY_MEMORY_KEY = "jv-memory";
 const LEGACY_HISTORY_KEY = "jv-history";
@@ -23,6 +29,7 @@ export function loadProfile(): UserProfile {
         memory:
           typeof parsed.memory === "string" ? parsed.memory.slice(0, 1500) : "",
         uiLang: parsed.uiLang === "en" ? "en" : "si",
+        theme: parsed.theme === "light" ? "light" : "dark",
       };
     }
     const legacyName = localStorage.getItem(LEGACY_NAME_KEY) || "";
@@ -31,9 +38,10 @@ export function loadProfile(): UserProfile {
       name: legacyName.slice(0, 50),
       memory: legacyMemory.slice(0, 1500),
       uiLang: "si",
+      theme: "dark",
     };
   } catch {
-    return { name: "", memory: "", uiLang: "si" };
+    return { name: "", memory: "", uiLang: "si", theme: "dark" };
   }
 }
 
@@ -111,13 +119,14 @@ export function saveConversations(conversations: Conversation[]): void {
     }));
     localStorage.setItem(CONVS_KEY, JSON.stringify(trimmed));
   } catch {
-    // Handle storage full (e.g., many base64 images) by trimming older image data
     try {
       const lighter = conversations.slice(0, 20).map((conv) => ({
         ...conv,
         messages: conv.messages.slice(-30).map((msg) => ({
           ...msg,
           image: undefined,
+          attachment: undefined,
+          retryPayload: undefined,
         })),
       }));
       localStorage.setItem(CONVS_KEY, JSON.stringify(lighter));
@@ -127,11 +136,88 @@ export function saveConversations(conversations: Conversation[]): void {
   }
 }
 
+export function loadImageHistory(): ImageHistoryItem[] {
+  try {
+    const raw = localStorage.getItem(IMAGES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is ImageHistoryItem =>
+        item &&
+        typeof item === "object" &&
+        typeof item.id === "string" &&
+        typeof item.image === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveImageHistory(items: ImageHistoryItem[]): void {
+  try {
+    localStorage.setItem(IMAGES_KEY, JSON.stringify(items.slice(0, 12)));
+  } catch {
+    // Keep most recent few items if storage is nearly full
+    try {
+      localStorage.setItem(IMAGES_KEY, JSON.stringify(items.slice(0, 4)));
+    } catch {
+      // Ignore
+    }
+  }
+}
+
 export function clearAllLocalData(): void {
   try {
     localStorage.removeItem(CONVS_KEY);
     localStorage.removeItem(LEGACY_HISTORY_KEY);
+    localStorage.removeItem(IMAGES_KEY);
   } catch {
     // Ignore
   }
+}
+
+export function exportAllDataJson(): string {
+  return JSON.stringify(
+    {
+      version: "2.3.0",
+      exportedAt: new Date().toISOString(),
+      profile: loadProfile(),
+      conversations: loadConversations(),
+    },
+    null,
+    2
+  );
+}
+
+export function importConversationsJson(raw: string): number {
+  const parsed = JSON.parse(raw) as { conversations?: unknown };
+  const list = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed?.conversations)
+      ? parsed.conversations
+      : null;
+  if (!list) throw new Error("Invalid backup file format.");
+  const valid = list.filter(
+    (item): item is Conversation =>
+      item &&
+      typeof item === "object" &&
+      typeof (item as Conversation).id === "string" &&
+      Array.isArray((item as Conversation).messages)
+  );
+  if (valid.length === 0) throw new Error("No valid conversations found.");
+  const existing = loadConversations();
+  const seen = new Set(existing.map((c) => c.id));
+  const merged = [...existing];
+  let added = 0;
+  for (const conv of valid) {
+    if (!seen.has(conv.id)) {
+      seen.add(conv.id);
+      merged.push(conv);
+      added += 1;
+    }
+  }
+  merged.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  saveConversations(merged);
+  return added;
 }

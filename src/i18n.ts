@@ -143,7 +143,7 @@ export const FAQ_ITEMS: Record<UiLang, Array<{ q: string; a: string }>> = {
   si: [
     {
       q: "JARVIS AI නොමිලේ භාවිත කරන්න පුළුවන්ද?",
-      a: "ඔව්. කිසිම account එකක් හෝ password එකක් නැතිව ඕනෑම කෙනෙකුට භාවිත කරන්න පුළුවන්. සාධාරණ භාවිතය සඳහා chat වලට විනාඩියකට 8ක් (දිනකට 100ක්) සහ රූප සෑදීමට දිනකට 5ක් ලෙස සීමාවන් තිබේ.",
+      a: "ඔව්. කිසිම account එකක් හෝ password එකක් නැතිව ඕනෑම කෙනෙකුට සාමාන්‍ය Chat, Sinhala/Singlish, Coding, Voice සහ Photo පරීක්ෂාව භාවිත කරන්න පුළුවන්. සාධාරණ භාවිතය සඳහා chat වලට විනාඩියකට 12ක් (දිනකට 150ක්) සහ රූප සෑදීමට දිනකට 5ක් ලෙස සීමාවන් තිබේ.",
     },
     {
       q: "Singlish වලින් ලිව්වොත් සිංහලෙන් පිළිතුරු ලැබෙනවද?",
@@ -151,11 +151,11 @@ export const FAQ_ITEMS: Record<UiLang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "මගේ chat history එක සුරැකෙන්නේ කොහෙද?",
-      a: "ඔයාගේ නම, මතකය (memory) සහ සියලුම කතාබහ සුරැකෙන්නේ ඔයාගේ browser එකේ local storage එකේ පමණයි. ඒවා server database එකක තැන්පත් වන්නේ නැහැ.",
+      a: "ඔයාගේ නම, මතකය (memory) සහ සියලුම කතාබහ සුරැකෙන්නේ ඔයාගේ browser එකේ local storage එකේ පමණයි. ඒවා server database එකක තැන්පත් වන්නේ නැහැ. Settings පිටුවෙන් JSON backup ලෙස export/import කරගන්නත් පුළුවන්.",
     },
     {
       q: "Web Search සහ රූප සෑදීම වැඩ කරන්නේ කොහොමද?",
-      a: "Chat එකේ Web Search toggle එක on කළ විට Google Search grounding මගින් අලුත් තොරතුරු සහ මූලාශ්‍ර සබැඳි සමඟ පිළිතුරු ලබා ගත හැක. රූප සෑදීම Image mode එකෙන් කෙලින්ම කළ හැක.",
+      a: "Chat එකේ Web Search toggle එක on කළ විට Google Search grounding මගින් අලුත් තොරතුරු සහ මූලාශ්‍ර සබැඳි සමඟ පිළිතුරු ලබා ගත හැක (API plan එකේ quota තිබේ නම්). Image Studio එකෙන් රූප සෑදීමට billing සක්‍රීය Gemini API key එකක් අවශ්‍ය වේ.",
     },
     {
       q: "JARVIS AI නිර්මාණය කළේ කවුද?",
@@ -165,7 +165,7 @@ export const FAQ_ITEMS: Record<UiLang, Array<{ q: string; a: string }>> = {
   en: [
     {
       q: "Is JARVIS AI free to use?",
-      a: "Yes. Visitors can start immediately with no account or password required. Fair-use limits apply per IP: 8 chat requests per minute (100/day) and 5 generated images per day.",
+      a: "Yes. Visitors can start chatting immediately with no account or password required. Fair-use limits apply per IP: 12 chat requests per minute (150/day) and 5 image requests per day.",
     },
     {
       q: "How does Singlish support work?",

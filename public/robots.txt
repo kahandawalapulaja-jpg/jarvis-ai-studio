@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
 Allow: /app
+Allow: /images
+Allow: /features
+Allow: /download
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
 Disallow: /api/

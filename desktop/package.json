@@ -1,0 +1,57 @@
+{
+  "name": "jarvis-ai-desktop",
+  "version": "2.2.0",
+  "description": "JARVIS AI Windows Desktop Application created by Pulaja Kahandawala (Sri Lanka)",
+  "author": "Pulaja Kahandawala <kahandawalapulaja@gmail.com>",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis --x64 --arm64",
+    "build:win:x64": "electron-builder --win nsis --x64",
+    "build:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "lk.jarvisai.desktop",
+    "productName": "JARVIS AI",
+    "copyright": "Copyright © 2026 Pulaja Kahandawala",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "offline.html",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JARVIS AI",
+      "uninstallDisplayName": "JARVIS AI Desktop"
+    }
+  }
+}

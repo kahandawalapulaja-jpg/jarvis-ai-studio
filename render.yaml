@@ -12,10 +12,36 @@ services:
       - key: NODE_ENV
         value: production
       - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.1-flash-lite,gemini-helium
+      - key: GEMINI_SEARCH_MODEL
         value: gemini-helium
+      - key: GEMINI_SEARCH_FALLBACK_MODELS
+        value: gemini-3.5-flash
       - key: GEMINI_IMAGE_MODEL
         value: gemini-3.1-flash-image
+      - key: AI_REQUEST_TIMEOUT_MS
+        value: "25000"
+      - key: AI_MAX_RETRIES
+        value: "3"
+      - key: RATE_LIMIT_CHAT_PER_MIN
+        value: "12"
+      - key: RATE_LIMIT_CHAT_PER_DAY
+        value: "150"
+      - key: RATE_LIMIT_IMAGE_PER_DAY
+        value: "5"
       - key: GEMINI_API_KEY
+        sync: false
+      - key: SECONDARY_AI_PROVIDER
+        sync: false
+      - key: SECONDARY_AI_API_KEY
+        sync: false
+      - key: SECONDARY_AI_BASE_URL
+        sync: false
+      - key: SECONDARY_AI_MODEL
+        sync: false
+      - key: METRICS_TOKEN
         sync: false
       - key: PUBLIC_SITE_URL
         sync: false

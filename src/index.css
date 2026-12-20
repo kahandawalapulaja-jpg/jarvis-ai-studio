@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
@@ -7,18 +8,29 @@
 
 @layer base {
   html {
-    background-color: #090d16;
-    color: #f1f5f9;
+    background-color: #f8fafc;
+    color: #0f172a;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: #070b14;
+    color: #f1f5f9;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #090d16;
-    color: #f1f5f9;
+    background-color: #f8fafc;
+    color: #0f172a;
     overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  html.dark body {
+    background-color: #070b14;
+    color: #f1f5f9;
   }
 
   button,
@@ -27,13 +39,20 @@
   input,
   textarea {
     &:focus-visible {
-      outline: 2px solid #38bdf8;
+      outline: 2px solid #0284c7;
       outline-offset: 2px;
     }
   }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark select:focus-visible,
+  html.dark input:focus-visible,
+  html.dark textarea:focus-visible {
+    outline-color: #38bdf8;
+  }
 }
 
-/* Subtle custom scrollbars for dark workspace */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -44,12 +63,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(100, 116, 139, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.36);
+  background: rgba(100, 116, 139, 0.45);
 }
 
 .tabular-nums {
@@ -58,6 +77,18 @@
 
 .sinhala-text {
   line-height: 1.72;
+}
+
+.hero-glow-dark {
+  background:
+    radial-gradient(900px 420px at 18% 0%, rgba(56, 189, 248, 0.14), transparent 65%),
+    radial-gradient(700px 360px at 88% 12%, rgba(14, 165, 233, 0.09), transparent 65%);
+}
+
+.hero-glow-light {
+  background:
+    radial-gradient(900px 420px at 18% 0%, rgba(2, 132, 199, 0.09), transparent 65%),
+    radial-gradient(700px 360px at 88% 12%, rgba(14, 165, 233, 0.06), transparent 65%);
 }
 
 @keyframes subtle-fade-up {
@@ -103,5 +134,24 @@
   .animate-message-in,
   .typing-dot {
     animation: none;
+  }
+  body {
+    transition: none;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  footer {
+    display: none !important;
+  }
+  html,
+  body,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

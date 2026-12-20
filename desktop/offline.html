@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JARVIS AI — Offline</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #070b14;
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      }
+      .card {
+        max-width: 440px;
+        width: 100%;
+        border: 1px solid #1e293b;
+        background: #0d1322;
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+      }
+      svg {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      p {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #94a3b8;
+      }
+      .si {
+        margin-top: 8px;
+        color: #cbd5e1;
+      }
+      button {
+        margin-top: 24px;
+        padding: 10px 22px;
+        border: none;
+        border-radius: 10px;
+        background: #38bdf8;
+        color: #020617;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="512" height="512" rx="112" fill="#070b14" />
+        <rect x="16" y="16" width="480" height="480" rx="100" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="12" />
+        <path d="M312 128v176a88 88 0 1 1-176 0" stroke="#38bdf8" stroke-width="44" stroke-linecap="round" />
+        <circle cx="312" cy="128" r="26" fill="#7dd3fc" />
+      </svg>
+      <h1>Unable to connect to JARVIS AI</h1>
+      <p>Please check your internet connection and try again.</p>
+      <p class="si">අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p>
+      <button type="button" id="retryBtn">Try Again · නැවත උත්සාහ කරන්න</button>
+    </div>
+    <script>
+      document.getElementById("retryBtn").addEventListener("click", function () {
+        if (window.jarvisDesktop && typeof window.jarvisDesktop.retryConnection === "function") {
+          window.jarvisDesktop.retryConnection();
+        } else {
+          window.location.reload();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -8,6 +8,18 @@ interface ServerlessRes {
   setHeader: (name: string, value: string) => void;
 }
 
+const SITEMAP_ROUTES: Array<{ path: string; changefreq: string; priority: string }> = [
+  { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/app", changefreq: "weekly", priority: "0.95" },
+  { path: "/images", changefreq: "weekly", priority: "0.85" },
+  { path: "/features", changefreq: "monthly", priority: "0.8" },
+  { path: "/download", changefreq: "monthly", priority: "0.85" },
+  { path: "/about", changefreq: "monthly", priority: "0.7" },
+  { path: "/contact", changefreq: "yearly", priority: "0.6" },
+  { path: "/privacy", changefreq: "yearly", priority: "0.4" },
+  { path: "/terms", changefreq: "yearly", priority: "0.4" },
+];
+
 function escapeXml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -31,10 +43,15 @@ export default function handler(req: ServerlessReq, res: ServerlessRes) {
       : "localhost";
   const origin = escapeXml(configured || `${proto}://${host}`);
 
+  const urls = SITEMAP_ROUTES.map(
+    (entry) =>
+      `<url><loc>${origin}${entry.path}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`
+  ).join("");
+
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res
     .status(200)
     .send(
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>${origin}/app</loc><changefreq>monthly</changefreq><priority>0.9</priority></url></urlset>`
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
     );
 }

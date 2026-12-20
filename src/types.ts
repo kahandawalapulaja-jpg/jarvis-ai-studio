@@ -2,11 +2,40 @@ export type ChatMode = "chat" | "coding" | "study" | "writing" | "ideas";
 
 export type UiLang = "si" | "en";
 
+export type ThemeMode = "dark" | "light";
+
+export type AppRoute =
+  | "home"
+  | "app"
+  | "images"
+  | "features"
+  | "about"
+  | "download"
+  | "settings"
+  | "privacy"
+  | "terms"
+  | "contact";
+
 export type ImageAspectRatio = "1:1" | "16:9" | "4:3" | "9:16";
+
+export type ImageStyle =
+  | "photorealistic"
+  | "editorial"
+  | "illustration"
+  | "minimalist"
+  | "isometric"
+  | "watercolor";
 
 export interface GroundingSource {
   title: string;
   uri: string;
+}
+
+export interface ChatAttachment {
+  name: string;
+  mimeType: string;
+  data: string; // base64 string without data: prefix
+  previewUrl: string; // data URL for rendering thumbnail
 }
 
 export interface ChatMessage {
@@ -18,6 +47,17 @@ export interface ChatMessage {
   kind?: "chat" | "image";
   image?: string;
   imagePrompt?: string;
+  attachment?: {
+    name: string;
+    mimeType: string;
+    previewUrl: string;
+  };
+  textFile?: {
+    name: string;
+    size: number;
+    extension: string;
+  };
+  modelLabel?: string;
   sources?: GroundingSource[];
   isError?: boolean;
   retryPayload?: {
@@ -26,6 +66,7 @@ export interface ChatMessage {
     mode: ChatMode;
     webSearch: boolean;
     aspectRatio?: ImageAspectRatio;
+    attachment?: ChatAttachment;
   };
 }
 
@@ -33,13 +74,24 @@ export interface Conversation {
   id: string;
   title: string;
   mode: ChatMode;
+  pinned?: boolean;
   messages: ChatMessage[];
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ImageHistoryItem {
+  id: string;
+  prompt: string;
+  style: ImageStyle;
+  aspectRatio: ImageAspectRatio;
+  image: string;
+  createdAt: number;
 }
 
 export interface UserProfile {
   name: string;
   memory: string;
   uiLang: UiLang;
+  theme: ThemeMode;
 }
