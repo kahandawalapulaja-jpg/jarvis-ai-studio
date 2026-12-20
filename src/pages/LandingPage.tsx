@@ -60,14 +60,14 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
                 <span>{isSi ? "JARVIS AI අරඹන්න" : "Start Chatting Free"}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigate("download")}
+              <a
+                href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+                download="JARVIS-AI-Windows-Desktop.zip"
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0d1322] dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
-                <span>{isSi ? "Windows App" : "Download for Windows"}</span>
-              </button>
+                <span>{isSi ? "Windows App Download" : "Download for Windows"}</span>
+              </a>
             </div>
           </div>
 
@@ -315,14 +315,23 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
                 : "Install directly as a desktop web app today or build the full Windows Electron (.exe) installer from the included desktop project."}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("download")}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
-          >
-            <Download className="h-4 w-4" />
-            <span>{isSi ? "Download පිටුවට" : "Download for Windows"}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+              download="JARVIS-AI-Windows-Desktop.zip"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+            >
+              <Download className="h-4 w-4" />
+              <span>{isSi ? "Download ZIP" : "Download for Windows"}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => onNavigate("download")}
+              className="text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
+            >
+              {isSi ? "සියලු options →" : "All options →"}
+            </button>
+          </div>
         </div>
       </section>
 

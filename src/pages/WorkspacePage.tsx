@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  BookOpen,
   Check,
   Command,
   Copy,
@@ -194,6 +195,11 @@ export function WorkspacePage({
   const [webSearch, setWebSearch] = useState(false);
   const [imageMode, setImageMode] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("1:1");
+  const [responseLength, setResponseLength] = useState<
+    "short" | "balanced" | "detailed"
+  >("balanced");
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [copiedChat, setCopiedChat] = useState(false);
   const [attachment, setAttachment] = useState<ChatAttachment | null>(null);
   const [textFile, setTextFile] = useState<TextFileAttachment | null>(null);
   const [composerNotice, setComposerNotice] = useState("");
@@ -461,6 +467,22 @@ export function WorkspacePage({
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyFullChat = async () => {
+    if (!activeConversation || activeConversation.messages.length === 0) return;
+    const lines = [`# ${activeConversation.title}`, ""];
+    for (const msg of activeConversation.messages) {
+      const who = msg.role === "user" ? profile.name || "User" : "JARVIS AI";
+      lines.push(`**${who}:**`, msg.content || "", "");
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n").trim());
+      setCopiedChat(true);
+      setTimeout(() => setCopiedChat(false), 1800);
+    } catch {
+      showNotice(isSi ? "Copy කළ නොහැක." : "Could not copy conversation.");
+    }
+  };
+
   const copyMessage = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -608,7 +630,8 @@ export function WorkspacePage({
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 32);
-    a.download = `${slug || "jarvis-image"}.png`;
+    const ext = dataUrl.startsWith("data:image/svg+xml") ? "svg" : "png";
+    a.download = `${slug || "jarvis-image"}.${ext}`;
     a.click();
   };
 
@@ -624,6 +647,7 @@ export function WorkspacePage({
     targetMode: ChatMode;
     targetWebSearch: boolean;
     targetAspectRatio: ImageAspectRatio;
+    targetImageFormat?: "raster" | "svg";
     targetAttachment?: ChatAttachment | null;
     targetTextFile?: TextFileAttachment | null;
     skipAddingUserMessage?: boolean;
@@ -645,12 +669,20 @@ export function WorkspacePage({
           ? "මෙම රූපය පැහැදිලි කරන්න."
           : "Explain what is in this image.");
 
-    const apiPrompt = attachedDoc
-      ? `${displayPrompt}\n\nFile: ${attachedDoc.name}\n\`\`\`${attachedDoc.extension}\n${attachedDoc.content}\n\`\`\``.slice(
-          0,
-          6000
-        )
-      : displayPrompt;
+    const lengthHint =
+      options.kind === "chat" && responseLength === "short"
+        ? "\n\n[Instruction: Keep your answer concise (2-5 short sentences or tight bullet points).]"
+        : options.kind === "chat" && responseLength === "detailed"
+          ? "\n\n[Instruction: Provide a thorough, well-structured explanation with clear examples and key takeaways.]"
+          : "";
+
+    const apiPrompt = (
+      attachedDoc
+        ? `${displayPrompt}\n\nFile: ${attachedDoc.name}\n\`\`\`${attachedDoc.extension}\n${attachedDoc.content}\n\`\`\``
+        : displayPrompt
+    )
+      .concat(lengthHint)
+      .slice(0, 6000);
 
     const now = Date.now();
     let convId = options.conversationIdOverride || activeId;
@@ -739,6 +771,7 @@ export function WorkspacePage({
           body: JSON.stringify({
             prompt: displayPrompt,
             aspect_ratio: options.targetAspectRatio,
+            format: options.targetImageFormat || "raster",
             lang: profile.uiLang,
           }),
           signal: controller.signal,
@@ -982,6 +1015,7 @@ export function WorkspacePage({
           mode: options.targetMode,
           webSearch: options.targetWebSearch,
           aspectRatio: options.targetAspectRatio,
+          imageFormat: options.targetImageFormat,
           attachment: attached || undefined,
         },
       };
@@ -1100,7 +1134,10 @@ export function WorkspacePage({
     });
   };
 
-  const handleRetryErrorMessage = (errorMsg: ChatMessage) => {
+  const handleRetryErrorMessage = (
+    errorMsg: ChatMessage,
+    formatOverride?: "raster" | "svg"
+  ) => {
     if (!activeConversation || !errorMsg.retryPayload) return;
     const withoutError = activeConversation.messages.filter(
       (m) => m.id !== errorMsg.id
@@ -1117,6 +1154,7 @@ export function WorkspacePage({
       targetMode: errorMsg.retryPayload.mode,
       targetWebSearch: errorMsg.retryPayload.webSearch,
       targetAspectRatio: errorMsg.retryPayload.aspectRatio || "1:1",
+      targetImageFormat: formatOverride || errorMsg.retryPayload.imageFormat,
       targetAttachment: errorMsg.retryPayload.attachment || null,
       skipAddingUserMessage: true,
       conversationIdOverride: activeConversation.id,
@@ -1454,6 +1492,15 @@ export function WorkspacePage({
             </div>
           )}
 
+          <a
+            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+            download="JARVIS-AI-Windows-Desktop.zip"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-700 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-sky-300"
+          >
+            <Download className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <span>{isSi ? "Windows App (.zip)" : "Download Windows App"}</span>
+          </a>
+
           <button
             type="button"
             onClick={() => onNavigate("home")}
@@ -1530,6 +1577,19 @@ export function WorkspacePage({
 
             {activeConversation && activeConversation.messages.length > 0 && (
               <>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyFullChat()}
+                  title={isSi ? "සම්පූර්ණ කතාබහ Copy" : "Copy full conversation"}
+                  aria-label="Copy full conversation"
+                  className="hidden rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex dark:border-slate-800 dark:bg-[#0d1322] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  {copiedChat ? (
+                    <Check className="h-4 w-4 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -1764,16 +1824,34 @@ export function WorkspacePage({
                           <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/25 dark:text-rose-200">
                             <p className="sinhala-text">{msg.content}</p>
                             {msg.retryPayload && (
-                              <button
-                                type="button"
-                                onClick={() => handleRetryErrorMessage(msg)}
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600/15 px-3 py-1.5 text-xs font-medium text-rose-800 transition-colors hover:bg-rose-600/25 dark:bg-rose-500/20 dark:text-rose-100 dark:hover:bg-rose-500/30"
-                              >
-                                <RotateCcw className="h-3.5 w-3.5" />
-                                <span>
-                                  {isSi ? "නැවත උත්සාහ කරන්න" : "Retry"}
-                                </span>
-                              </button>
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRetryErrorMessage(msg)}
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600/15 px-3 py-1.5 text-xs font-medium text-rose-800 transition-colors hover:bg-rose-600/25 dark:bg-rose-500/20 dark:text-rose-100 dark:hover:bg-rose-500/30"
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  <span>
+                                    {isSi ? "නැවත උත්සාහ කරන්න" : "Retry"}
+                                  </span>
+                                </button>
+                                {msg.retryPayload.kind === "image" &&
+                                  msg.retryPayload.imageFormat !== "svg" && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleRetryErrorMessage(msg, "svg")
+                                      }
+                                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sky-500"
+                                    >
+                                      <span>
+                                        {isSi
+                                          ? "නොමිලේ Vector Art (SVG) සාදන්න"
+                                          : "Create Free Vector Art (SVG)"}
+                                      </span>
+                                    </button>
+                                  )}
+                              </div>
                             )}
                           </div>
                         ) : (
@@ -2183,18 +2261,148 @@ export function WorkspacePage({
                   </button>
 
                   {!imageMode ? (
-                    <button
-                      type="button"
-                      onClick={() => setWebSearch((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        webSearch
-                          ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-300"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      <Globe className="h-3.5 w-3.5" />
-                      <span>Web Search</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setWebSearch((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          webSearch
+                            ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-300"
+                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        }`}
+                      >
+                        <Globe className="h-3.5 w-3.5" />
+                        <span>Web Search</span>
+                      </button>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setTemplatesOpen((v) => !v)}
+                          aria-expanded={templatesOpen}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                            templatesOpen
+                              ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-300"
+                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                          }`}
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">
+                            {isSi ? "Templates" : "Templates"}
+                          </span>
+                        </button>
+
+                        {templatesOpen && (
+                          <div className="absolute bottom-10 left-0 z-30 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-[#0d1322]">
+                            {(isSi
+                              ? [
+                                  {
+                                    label: "පාඩම් ගුරුතුමා",
+                                    mode: "study" as ChatMode,
+                                    prompt: "මේ මාතෘකාව සරලව පියවරෙන් පියවර උගන්වලා අවසානයේ ප්‍රශ්න 3ක් අහන්න: ",
+                                  },
+                                  {
+                                    label: "Bug Fixer (Code)",
+                                    mode: "coding" as ChatMode,
+                                    prompt: "මේ code එකේ වැරැද්ද සොයලා නිවැරදි කරලා සරලව පැහැදිලි කරන්න:\n",
+                                  },
+                                  {
+                                    label: "Email / රචනා",
+                                    mode: "writing" as ChatMode,
+                                    prompt: "පහත අදහස ගැන වෘත්තීයමය, පැහැදිලි email / රචනාවක් ලියන්න: ",
+                                  },
+                                  {
+                                    label: "SI ↔ EN පරිවර්තනය",
+                                    mode: "writing" as ChatMode,
+                                    prompt: "මේක ස්වාභාවික සිංහල හෝ English භාෂාවට පරිවර්තනය කරන්න:\n",
+                                  },
+                                  {
+                                    label: "ගණිත ගැටළු විසඳුම",
+                                    mode: "study" as ChatMode,
+                                    prompt: "මේ ගණිත ගැටළුව පියවරෙන් පියවර විසඳලා අවසාන පිළිතුර පෙන්වන්න: ",
+                                  },
+                                  {
+                                    label: "Exam Quiz සාදන්නා",
+                                    mode: "study" as ChatMode,
+                                    prompt: "මේ පාඩමෙන් MCQ ප්‍රශ්න 5ක් සහ පිළිතුරු ලැයිස්තුවක් සාදන්න: ",
+                                  },
+                                ]
+                              : [
+                                  {
+                                    label: "Study Tutor",
+                                    mode: "study" as ChatMode,
+                                    prompt: "Teach me this topic step by step, then give me 3 practice questions: ",
+                                  },
+                                  {
+                                    label: "Code Bug Fixer",
+                                    mode: "coding" as ChatMode,
+                                    prompt: "Find the bugs in this code, explain them clearly, and return the fixed version:\n",
+                                  },
+                                  {
+                                    label: "Email & Essay Writer",
+                                    mode: "writing" as ChatMode,
+                                    prompt: "Write a clear, polished professional email or short essay about: ",
+                                  },
+                                  {
+                                    label: "Translate SI ↔ EN",
+                                    mode: "writing" as ChatMode,
+                                    prompt: "Translate naturally between Sinhala and English:\n",
+                                  },
+                                  {
+                                    label: "Step-by-Step Math",
+                                    mode: "study" as ChatMode,
+                                    prompt: "Solve this math problem step by step and verify the final answer: ",
+                                  },
+                                  {
+                                    label: "Exam Quiz Generator",
+                                    mode: "study" as ChatMode,
+                                    prompt: "Create 5 multiple-choice exam questions with an answer key for: ",
+                                  },
+                                ]
+                            ).map((tpl) => (
+                              <button
+                                key={tpl.label}
+                                type="button"
+                                onClick={() => {
+                                  setMode(tpl.mode);
+                                  setInput(tpl.prompt);
+                                  setTemplatesOpen(false);
+                                  textareaRef.current?.focus();
+                                }}
+                                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-sky-50 hover:text-sky-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+                              >
+                                <span>{tpl.label}</span>
+                                <span className="text-[10px] text-slate-400 capitalize">
+                                  {tpl.mode}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <select
+                        value={responseLength}
+                        onChange={(e) =>
+                          setResponseLength(
+                            e.target.value as "short" | "balanced" | "detailed"
+                          )
+                        }
+                        aria-label="Response length"
+                        title="Response length"
+                        className="rounded-lg border border-transparent bg-transparent px-2 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:border-sky-500 focus:outline-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                      >
+                        <option value="short" className="bg-white text-slate-900 dark:bg-[#0d1322] dark:text-slate-200">
+                          {isSi ? "කෙටි" : "Short"}
+                        </option>
+                        <option value="balanced" className="bg-white text-slate-900 dark:bg-[#0d1322] dark:text-slate-200">
+                          {isSi ? "සාමාන්‍ය" : "Balanced"}
+                        </option>
+                        <option value="detailed" className="bg-white text-slate-900 dark:bg-[#0d1322] dark:text-slate-200">
+                          {isSi ? "විස්තරාත්මක" : "Detailed"}
+                        </option>
+                      </select>
+                    </>
                   ) : (
                     <div className="flex items-center gap-1">
                       {ASPECT_RATIOS.map((ratio) => (

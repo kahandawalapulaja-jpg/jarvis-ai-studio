@@ -219,25 +219,99 @@ export function DownloadPage({ uiLang }: PageProps) {
         </h1>
         <p className="mt-3 sinhala-text text-base text-slate-600 dark:text-slate-400">
           {isSi
-            ? "Browser එක අතින් අරින්නේ නැතුව කෙලින්ම පරිගණකයේ desktop app එකක් විදිහට JARVIS AI භාවිත කරන්න."
-            : "Launch JARVIS AI directly from your desktop or Start Menu without opening a browser tab."}
+            ? "පහළ Download button එක click කළ ගමන්ම Windows desktop package එක හෝ instant launcher එක කෙලින්ම download වෙනවා."
+            : "Click Download below to save the complete Windows desktop package or instant standalone launcher immediately."}
         </p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+            download="JARVIS-AI-Windows-Desktop.zip"
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+          >
+            <Download className="h-4 w-4" />
+            <span>
+              {isSi
+                ? "Download Windows Package (.zip)"
+                : "Download Windows Package (.zip)"}
+            </span>
+          </a>
+
+          <a
+            href="/downloads/JARVIS-AI-Launcher.bat"
+            download="JARVIS-AI-Launcher.bat"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0d1322] dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Monitor className="h-4 w-4" />
+            <span>
+              {isSi ? "Instant Launcher (.bat)" : "Instant Launcher (.bat)"}
+            </span>
+          </a>
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        {/* Option 1: Installable Web/Desktop App (Works Today) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-[#0d1322]">
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {/* Card 1: Instant ZIP Package */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
           <div>
-            <Monitor className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-            <h2 className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">
+            <Download className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
               {isSi
-                ? "ක්ෂණික Desktop App (PWA)"
-                : "Instant Desktop App (Chrome / Edge)"}
+                ? "1. සම්පූර්ණ Windows Package"
+                : "1. Complete Windows Package"}
             </h2>
             <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
               {isSi
-                ? "Windows 10/11, macOS හෝ Linux වල දැන්ම එක ක්ලික් එකකින් standalone app window එකක් ලෙස ස්ථාපනය කළ හැක."
-                : "Install immediately as a standalone window on Windows 10/11 with Start Menu and Taskbar shortcut support."}
+                ? "Unzip කරලා Start-JARVIS-AI.bat double-click කළාම app එක open වෙනවා. Build-Windows-Installer.bat click කළාම native .exe installer එක build වෙනවා (Node.js අවශ්‍යයි)."
+                : "Unzip and run Start-JARVIS-AI.bat immediately, or double-click Build-Windows-Installer.bat to compile the native Electron .exe installer with shortcuts and uninstaller."}
+            </p>
+          </div>
+          <a
+            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+            download="JARVIS-AI-Windows-Desktop.zip"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
+          >
+            <span>JARVIS-AI-Windows-Desktop.zip (19 KB)</span>
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        {/* Card 2: Instant Standalone Launcher */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
+          <div>
+            <Monitor className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
+              {isSi
+                ? "2. Instant Launcher (No Install)"
+                : "2. Instant Launcher (No Node.js)"}
+            </h2>
+            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
+              {isSi
+                ? "Node.js ඕනේ නෑ! Edge හෝ Chrome හරහා browser tabs නැතුව වෙනම desktop app window එකකින් JARVIS AI open වෙනවා."
+                : "Zero dependencies. Double-click to open JARVIS AI in its own dedicated frameless window via Microsoft Edge or Google Chrome."}
+            </p>
+          </div>
+          <a
+            href="/downloads/JARVIS-AI-Launcher.bat"
+            download="JARVIS-AI-Launcher.bat"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
+          >
+            <span>JARVIS-AI-Launcher.bat (&lt;1 KB)</span>
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        {/* Card 3: PWA Install */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
+          <div>
+            <Terminal className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
+              {isSi ? "3. Browser Desktop App" : "3. Install via Browser (PWA)"}
+            </h2>
+            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
+              {isSi
+                ? "Windows 10/11, macOS, Android හෝ Linux වල Start Menu / Taskbar shortcut එකක් සමඟ install කරගන්න."
+                : "Install directly onto your Start Menu, Taskbar, or home screen from Chrome or Edge."}
             </p>
             {installedMsg && (
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -246,53 +320,31 @@ export function DownloadPage({ uiLang }: PageProps) {
               </p>
             )}
           </div>
-
-          <div className="mt-6">
+          <div className="mt-5">
             {installPrompt ? (
               <button
                 type="button"
                 onClick={() => void handleInstallPwa()}
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 <span>{isSi ? "දැන් Install කරන්න" : "Install App Now"}</span>
               </button>
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isSi
-                  ? "Chrome හෝ Edge address bar එකේ 'Install app' අයිකනය (හෝ Menu → Save and share → Install page as app) ඔබන්න."
-                  : "In Chrome or Edge, click the Install icon in the address bar (or Menu → Save and share → Install JARVIS AI)."}
+                  ? "Address bar එකේ Install අයිකනය ඔබන්න."
+                  : "Use the Install icon in Chrome or Edge."}
               </p>
             )}
           </div>
-        </div>
-
-        {/* Option 2: Native Electron Windows Installer (.exe) Source & CI */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-[#0d1322]">
-          <div>
-            <Terminal className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-            <h2 className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">
-              {isSi
-                ? "Windows Electron Installer (.exe)"
-                : "Windows Electron Installer (.exe)"}
-            </h2>
-            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
-              {isSi
-                ? "සම්පූර්ණ Electron desktop app source code, splash screen, icon, offline screen සහ NSIS Windows installer/uninstaller configuration දැනටමත් ව්‍යාපෘතියේ /desktop/ ෆෝල්ඩරයේ සූදානම්. මෙම Linux පරිසරයේ .exe binary එක compile කළ නොහැකි නිසා, Windows පරිගණකයෙන් හෝ GitHub Actions (.github/workflows/build-windows-desktop.yml) මගින් සැබෑ .exe installer එක build කරගත හැක."
-                : "Complete Electron source files, splash screen, offline fallback, vector icon, NSIS install/uninstall config, and a GitHub Actions workflow are included in /desktop/. Because this cloud sandbox runs Linux without Windows packaging tools, no prebuilt .exe is hosted here yet — build the real installer in one command on Windows or via GitHub Actions."}
-            </p>
-          </div>
-
-          <pre className="mt-5 overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1120] p-4 font-mono text-xs text-slate-200">
-            <code>{`cd desktop\nnpm install\nnpm run build:win`}</code>
-          </pre>
         </div>
       </div>
 
       <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#0b101b] dark:text-slate-400">
         {isSi
-          ? "ආරක්ෂක සටහන: Desktop app එක සම්බන්ධ වන්නේ ආරක්ෂිත JARVIS AI HTTPS backend එකට පමණි (contextIsolation: true, nodeIntegration: false, sandbox: true). කිසිම API key එකක් desktop app එකේ ගබඩා නොවේ."
-          : "Security note: The Electron desktop client runs with contextIsolation enabled, nodeIntegration disabled, and sandboxing active. No API keys are bundled inside the installer."}
+          ? "විනිවිදභාවය සහ ආරක්ෂාව: මෙම cloud Linux server එකෙන් signed .exe binary එකක් compile කළ නොහැකි නිසා, ඒ වෙනුවට real downloadable desktop ZIP package + one-click Build-Windows-Installer.bat + GitHub Actions workflow (.github/workflows/build-windows-desktop.yml) සූදානම් කර ඇත. කිසිම API key එකක් package එකේ නැත (contextIsolation: true, nodeIntegration: false, sandbox: true)."
+          : "Honesty & security note: No fake prebuilt .exe is hosted here because this cloud environment runs Linux without Windows packaging tools. The ZIP contains the verified Electron app, instant launcher, and one-click Windows .exe builder (plus GitHub Actions CI). Zero API keys are bundled, and Electron sandboxing is enabled."}
       </div>
     </div>
   );

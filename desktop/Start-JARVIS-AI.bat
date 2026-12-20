@@ -1,0 +1,26 @@
+@echo off
+title JARVIS AI Desktop Launcher
+set "APP_URL=https://jarvis-ai-studio-ruby.vercel.app/app"
+
+if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" (
+  start "" "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" --app=%APP_URL% --new-window
+  exit /b 0
+)
+
+if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" (
+  start "" "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" --app=%APP_URL% --new-window
+  exit /b 0
+)
+
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" (
+  start "" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" --app=%APP_URL% --new-window
+  exit /b 0
+)
+
+if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" (
+  start "" "%LocalAppData%\Google\Chrome\Application\chrome.exe" --app=%APP_URL% --new-window
+  exit /b 0
+)
+
+start "" "%APP_URL%"
+exit /b 0

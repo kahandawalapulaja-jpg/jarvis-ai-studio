@@ -1587,3 +1587,108 @@ export async function streamSecondaryProvider(options: {
     };
   }
 }
+
+export function getSvgDimensions(aspectRatio: string): {
+  width: number;
+  height: number;
+} {
+  switch (aspectRatio) {
+    case "16:9":
+      return { width: 1280, height: 720 };
+    case "4:3":
+      return { width: 1024, height: 768 };
+    case "9:16":
+      return { width: 720, height: 1280 };
+    default:
+      return { width: 1024, height: 1024 };
+  }
+}
+
+export function buildSvgArtworkPayload(
+  prompt: string,
+  aspectRatio: string
+): Record<string, unknown> {
+  const { width, height } = getSvgDimensions(aspectRatio);
+  return {
+    system_instruction: {
+      parts: [
+        {
+          text: `You are a world-class vector graphic designer and SVG illustrator.
+Create a rich, polished, layered, original SVG artwork that faithfully depicts the user's prompt.
+Strict rules:
+- Output ONLY raw valid SVG markup starting with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"> and ending with </svg>.
+- Do NOT include markdown fences, comments, prose, <script>, <foreignObject>, <iframe>, <image>, event handlers, or external URLs.
+- Use cohesive color palettes, <defs> linear/radial gradients, layered foreground/midground/background silhouettes, subtle lighting glows, and clean balanced shapes so the artwork looks crafted and vivid.
+- Keep the markup concise (roughly 3 KB to 9 KB, around 40-100 SVG elements total) and ALWAYS finish cleanly with </svg>.`,
+        },
+      ],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: `Design a complete ${width}x${height} (${aspectRatio}) vector SVG illustration for: ${prompt}`,
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.7,
+      maxOutputTokens: 8192,
+    },
+  };
+}
+
+export function sanitizeSvgArtwork(
+  rawText: string,
+  aspectRatio: string
+): string | null {
+  if (!rawText) return null;
+  let cleaned = rawText
+    .replace(/```(?:svg|xml|html)?\s*/gi, "")
+    .replace(/```/g, "")
+    .trim();
+  const start = cleaned.search(/<svg\b/i);
+  const end = cleaned.toLowerCase().lastIndexOf("</svg>");
+  if (start === -1 || end === -1 || end <= start) return null;
+  cleaned = cleaned.slice(start, end + 6);
+
+  // Strip comments and potentially unsafe elements/attributes
+  cleaned = cleaned
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<script\b[^>]*\/?>/gi, "")
+    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, "")
+    .replace(/<foreignObject\b[^>]*\/?>/gi, "")
+    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<iframe\b[^>]*\/?>/gi, "")
+    .replace(/<object\b[\s\S]*?<\/object>/gi, "")
+    .replace(/<object\b[^>]*\/?>/gi, "")
+    .replace(/<embed\b[^>]*\/?>/gi, "")
+    .replace(/<image\b[^>]*\/?>/gi, "")
+    .replace(/\s+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(
+      /\s+(?:xlink:)?href\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|[^\s>]+)/gi,
+      ""
+    )
+    .replace(/url\(\s*['"]?(?!#)[^)'"]*['"]?\s*\)/gi, "none");
+
+  const { width, height } = getSvgDimensions(aspectRatio);
+  if (!/\bxmlns\s*=/.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /<svg\b/i,
+      '<svg xmlns="http://www.w3.org/2000/svg"'
+    );
+  }
+  if (!/\bviewBox\s*=/.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /<svg\b/i,
+      `<svg viewBox="0 0 ${width} ${height}"`
+    );
+  }
+
+  if (cleaned.length > 60_000) return null;
+  return cleaned;
+}
+

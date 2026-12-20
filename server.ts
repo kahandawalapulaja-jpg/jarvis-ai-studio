@@ -8,6 +8,7 @@ import {
   VALID_ASPECT_RATIOS,
   VALID_MODES,
   buildGeminiChatPayload,
+  buildSvgArtworkPayload,
   callGeminiModelsWithFallback,
   callSecondaryProvider,
   consumeRateLimit,
@@ -21,6 +22,7 @@ import {
   recordMetric,
   replyLanguageInstruction,
   resolveUiLang,
+  sanitizeSvgArtwork,
   streamGeminiModelsWithFallback,
   streamSecondaryProvider,
   verifyBearerToken,
@@ -102,6 +104,22 @@ async function startServer() {
       version: APP_VERSION,
       uptimeSeconds: getUptimeSeconds(),
     });
+  });
+
+  app.use("/downloads", (req: Request, res: Response, next: NextFunction) => {
+    const baseName = path.basename(req.path);
+    if (
+      baseName === "JARVIS-AI-Windows-Desktop.zip" ||
+      baseName === "JARVIS-AI-Launcher.bat"
+    ) {
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${baseName}"`
+      );
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "public, max-age=300");
+    }
+    next();
   });
 
   app.get("/api/metrics", (req: Request, res: Response) => {
@@ -715,12 +733,16 @@ User memory: ${memory}`;
       typeof body.aspect_ratio === "string" ? body.aspect_ratio : "1:1";
     const aspectRatio = VALID_ASPECT_RATIOS.has(rawAspect) ? rawAspect : "1:1";
 
+    const wantSvg = body.format === "svg";
     const ip = getClientIp(req);
+    const dailyCap = wantSvg
+      ? Math.max(config.rateLimits.imagePerDay, 25)
+      : config.rateLimits.imagePerDay;
     const imgLimit = consumeRateLimit(
-      "image_day",
+      wantSvg ? "image_svg_day" : "image_day",
       ip,
       86_400_000,
-      config.rateLimits.imagePerDay
+      dailyCap
     );
     if (!imgLimit.allowed) {
       setRateLimitHeaders(
@@ -739,14 +761,95 @@ User memory: ${memory}`;
       res.status(429).json({
         detail:
           uiLang === "si"
-            ? `දිනකට එක් ජාලයකින් රූප ${config.rateLimits.imagePerDay}ක් පමණයි. හෙට නැවත උත්සාහ කරන්න.`
-            : `Daily image limit reached (${config.rateLimits.imagePerDay}/day). Please try again tomorrow.`,
+            ? `දිනකට එක් ජාලයකින් ${wantSvg ? "Vector Art" : "රූප"} ${dailyCap}ක් පමණයි. හෙට නැවත උත්සාහ කරන්න.`
+            : `Daily ${wantSvg ? "vector art" : "image"} limit reached (${dailyCap}/day). Please try again tomorrow.`,
         code: "rate_limit",
         requestId,
       });
       return;
     }
     setRateLimitHeaders(res, imgLimit.limit, imgLimit.remaining);
+
+    if (wantSvg) {
+      const svgResult = await callGeminiModelsWithFallback({
+        models: [config.primaryModel, ...config.fallbackModels],
+        apiKey: config.geminiApiKey,
+        buildPayload: () => buildSvgArtworkPayload(prompt, aspectRatio),
+        timeoutMs: config.chatTimeoutMs,
+        maxRetries: config.maxRetries,
+        requestId,
+        route: "chat",
+        webSearch: false,
+        secrets,
+      });
+      const svgLatencyMs = Date.now() - requestStart;
+      if (!svgResult.ok) {
+        recordMetric({
+          route: "image",
+          ok: false,
+          latencyMs: svgLatencyMs,
+          retries: svgResult.retriesUsed,
+          fallbackUsed: svgResult.fallbackUsed,
+          errorCode: svgResult.errorCode,
+        });
+        res.status(svgResult.status).json({
+          detail: getFriendlyError(svgResult.errorCode, uiLang, "chat"),
+          code: svgResult.errorCode,
+          requestId,
+        });
+        return;
+      }
+      const rawSvgText = (svgResult.data.candidates?.[0]?.content?.parts || [])
+        .map((p) => p.text || "")
+        .join("\n");
+      const safeSvg = sanitizeSvgArtwork(rawSvgText, aspectRatio);
+      if (!safeSvg) {
+        res.status(502).json({
+          detail:
+            uiLang === "si"
+              ? "Vector SVG රූපය සෑදිය නොහැකි වුණා. වෙනත් විස්තරයක් උත්සාහ කරන්න."
+              : "Could not build a valid SVG illustration. Try a slightly simpler prompt.",
+          code: "empty_response",
+          requestId,
+        });
+        return;
+      }
+      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(safeSvg)}`;
+      recordMetric({
+        route: "image",
+        ok: true,
+        provider: "gemini",
+        model: svgResult.model,
+        latencyMs: svgLatencyMs,
+        retries: svgResult.retriesUsed,
+        fallbackUsed: svgResult.fallbackUsed,
+      });
+      logEvent(
+        {
+          event: "image_svg_complete",
+          requestId,
+          route: "/api/image",
+          provider: "gemini",
+          model: svgResult.model,
+          fallbackUsed: svgResult.fallbackUsed,
+          status: 200,
+          latencyMs: svgLatencyMs,
+          promptChars: prompt.length,
+        },
+        secrets
+      );
+      res.json({
+        image: dataUrl,
+        format: "svg",
+        text:
+          uiLang === "si"
+            ? "නොමිලේ Vector SVG රූපය සූදානම්! PNG හෝ SVG ලෙස බාගත කරගන්න."
+            : "Your free Vector SVG artwork is ready. Download as PNG or SVG.",
+        model: svgResult.model,
+        requestId,
+      });
+      return;
+    }
 
     const models = [config.imageModel, ...config.imageFallbackModels];
     const result = await callGeminiModelsWithFallback({

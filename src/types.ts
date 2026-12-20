@@ -66,6 +66,7 @@ export interface ChatMessage {
     mode: ChatMode;
     webSearch: boolean;
     aspectRatio?: ImageAspectRatio;
+    imageFormat?: "raster" | "svg";
     attachment?: ChatAttachment;
   };
 }
@@ -86,6 +87,7 @@ export interface ImageHistoryItem {
   style: ImageStyle;
   aspectRatio: ImageAspectRatio;
   image: string;
+  format?: "raster" | "svg";
   createdAt: number;
 }
 
