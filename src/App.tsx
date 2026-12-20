@@ -16,8 +16,8 @@ import type { AppRoute, UiLang, UserProfile } from "./types.ts";
 import { loadProfile, saveProfile } from "./utils/storage.ts";
 
 const ROUTE_PATHS: Record<AppRoute, string> = {
-  home: "/",
-  app: "/app",
+  home: "/home",
+  app: "/",
   images: "/images",
   features: "/features",
   about: "/about",
@@ -29,8 +29,8 @@ const ROUTE_PATHS: Record<AppRoute, string> = {
 };
 
 const ROUTE_TITLES: Record<AppRoute, string> = {
-  home: "JARVIS AI – Sinhala-First AI Assistant | Sri Lanka",
-  app: "AI Chat Workspace – JARVIS AI",
+  home: "Overview – JARVIS AI | Sri Lanka",
+  app: "JARVIS AI – Sinhala-First AI Assistant | Sri Lanka",
   images: "Image Generator – JARVIS AI",
   features: "Features – JARVIS AI",
   about: "About – JARVIS AI",
@@ -43,7 +43,8 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
 
 function getCurrentRoute(): AppRoute {
   const p = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (p.startsWith("/app")) return "app";
+  if (p === "/" || p.startsWith("/app")) return "app";
+  if (p === "/home") return "home";
   if (p === "/images") return "images";
   if (p === "/features") return "features";
   if (p === "/about") return "about";
@@ -52,7 +53,7 @@ function getCurrentRoute(): AppRoute {
   if (p === "/privacy") return "privacy";
   if (p === "/terms") return "terms";
   if (p === "/contact") return "contact";
-  return "home";
+  return "app";
 }
 
 export function App() {

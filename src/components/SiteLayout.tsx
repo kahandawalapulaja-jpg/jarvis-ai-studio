@@ -45,7 +45,7 @@ export function SiteLayout({
           {/* Zone 1: Single-line brand wordmark */}
           <button
             type="button"
-            onClick={() => handleLink("home")}
+            onClick={() => handleLink("app")}
             className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight text-slate-950 transition-colors hover:text-sky-600 dark:text-white dark:hover:text-sky-400"
           >
             <span>JARVIS AI</span>

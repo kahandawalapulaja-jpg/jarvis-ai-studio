@@ -27,6 +27,7 @@ import {
   RotateCcw,
   Search,
   Settings,
+  Share2,
   Square,
   Sun,
   Trash2,
@@ -480,6 +481,34 @@ export function WorkspacePage({
       setTimeout(() => setCopiedChat(false), 1800);
     } catch {
       showNotice(isSi ? "Copy කළ නොහැක." : "Could not copy conversation.");
+    }
+  };
+
+  const handleShareLink = async () => {
+    const shareUrl = `${window.location.origin}/`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "JARVIS AI",
+          text: isSi
+            ? "සිංහල, Singlish සහ English AI සහායක — JARVIS AI!"
+            : "Try JARVIS AI — Sinhala, Singlish & English AI assistant.",
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled native share or fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showNotice(
+        isSi
+          ? "Link එක copy වුණා! දැන් යාළුවන්ට paste කරලා යවන්න."
+          : "Link copied! Paste it to share with friends."
+      );
+    } catch {
+      showNotice(shareUrl);
     }
   };
 
@@ -1507,7 +1536,7 @@ export function WorkspacePage({
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>{isSi ? "මුල් පිටුවට" : "Back to home"}</span>
+            <span>{isSi ? "වෙබ් අඩවියේ විස්තර" : "About & overview"}</span>
           </button>
         </div>
       </aside>
@@ -1560,6 +1589,19 @@ export function WorkspacePage({
             >
               <Command className="h-3.5 w-3.5" />
               <span className="font-mono text-[11px]">⌘K</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleShareLink()}
+              title={isSi ? "යාළුවන්ට link එක යවන්න" : "Share JARVIS AI link"}
+              aria-label="Share JARVIS AI link"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-sky-700 dark:border-slate-800 dark:bg-[#0d1322] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {isSi ? "Share" : "Share"}
+              </span>
             </button>
 
             <button
