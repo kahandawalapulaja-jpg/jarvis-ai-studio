@@ -22,6 +22,7 @@ import {
   recordMetric,
   replyLanguageInstruction,
   resolveUiLang,
+  sanitizeResponseText,
   sanitizeSvgArtwork,
   streamGeminiModelsWithFallback,
   streamSecondaryProvider,
@@ -353,7 +354,7 @@ async function startServer() {
     const system = `You are ${APP_NAME}, an independent AI assistant project created by ${CREATOR} in Sri Lanka. If asked who created this project, say ${CREATOR}. Do not claim the creator built or owns Google's or other third-party AI models.
 ${replyLanguageInstruction(effectiveMessage)}
 ${MODE_PROMPTS[mode]}
-Be truthful, clear, and practical. Format responses cleanly with short paragraphs, bullet points, or fenced code blocks where helpful. Do not invent facts, prices, links, citations, or actions. If unsure, say so. For current facts, use web search only when enabled; otherwise clearly state you cannot verify live information. Keep user-provided memory private and never request passwords or API keys.
+Be truthful, confident, clear, and practical — like a top-tier professional AI assistant. Format responses cleanly using bold headings, short paragraphs, bullet points, tables, or fenced code blocks where helpful. Never output random garbled symbol sequences (like !$#) in prose. Do not invent facts, prices, links, citations, or actions. If unsure, say so. For current facts, use web search only when enabled; otherwise clearly state you cannot verify live information. Keep user-provided memory private and never request passwords or API keys.
 User memory: ${memory}`;
 
     const contents: AiContentMessage[] = [];
@@ -427,7 +428,10 @@ User memory: ${memory}`;
           webSearch,
           signal: clientAbort.signal,
           secrets,
-          onDelta: (delta) => writeEvent({ delta }),
+          onDelta: (delta) => {
+            const clean = sanitizeResponseText(delta, effectiveMessage);
+            if (clean) writeEvent({ delta: clean });
+          },
         });
         totalRetries += geminiRes.retriesUsed;
 
@@ -467,7 +471,10 @@ User memory: ${memory}`;
           requestId,
           signal: clientAbort.signal,
           secrets,
-          onDelta: (delta) => writeEvent({ delta }),
+          onDelta: (delta) => {
+            const clean = sanitizeResponseText(delta, effectiveMessage);
+            if (clean) writeEvent({ delta: clean });
+          },
         });
         if (secRes.ok) {
           streamOutcome = {
@@ -581,11 +588,14 @@ User memory: ${memory}`;
 
       if (geminiRes.ok) {
         const candidate = geminiRes.data.candidates?.[0];
-        finalAnswer = (candidate?.content?.parts || [])
-          .map((p) => p.text || "")
-          .filter(Boolean)
-          .join("\n")
-          .trim();
+        finalAnswer = sanitizeResponseText(
+          (candidate?.content?.parts || [])
+            .map((p) => p.text || "")
+            .filter(Boolean)
+            .join("\n")
+            .trim(),
+          effectiveMessage
+        );
         const seenUris = new Set<string>();
         extractGroundingSources(candidate, seenUris, finalSources);
         finalModel = geminiRes.model;
@@ -613,7 +623,7 @@ User memory: ${memory}`;
         secrets,
       });
       if (secRes.ok) {
-        finalAnswer = secRes.answer;
+        finalAnswer = sanitizeResponseText(secRes.answer, effectiveMessage);
         finalModel = secRes.model;
         finalProvider = secRes.provider;
         fallbackUsed = true;

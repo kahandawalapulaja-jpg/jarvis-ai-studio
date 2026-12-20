@@ -387,11 +387,40 @@ export function detectSinhalaOrSinglish(text: string): boolean {
   return false;
 }
 
+const FOREIGN_INDIC_RE =
+  /[\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/g;
+
+const OTHER_LANG_REQUEST_RE =
+  /\b(tamil|demala|thamil|hindi|malayalam|telugu|kannada|bengali|gujarati|punjabi|marathi|urdu|arabic|sanskrit|japanese|korean|chinese|mandarin|french|spanish|german|russian|portuguese|italian)\b|දෙමළ|හින්දි|සංස්කෘත|මලයාලම්|තෙළිඟු|කන්නඩ|බෙංගාලි|අරාබි|ජපන්|කොරියන්|චීන/i;
+
+export function userRequestedOtherScript(userMessage: string): boolean {
+  if (OTHER_LANG_REQUEST_RE.test(userMessage)) return true;
+  FOREIGN_INDIC_RE.lastIndex = 0;
+  return FOREIGN_INDIC_RE.test(userMessage);
+}
+
+export function sanitizeResponseText(
+  text: string,
+  userMessage: string
+): string {
+  if (!text) return text;
+  if (userRequestedOtherScript(userMessage)) return text;
+  FOREIGN_INDIC_RE.lastIndex = 0;
+  if (!FOREIGN_INDIC_RE.test(text)) return text;
+  FOREIGN_INDIC_RE.lastIndex = 0;
+  return text.replace(FOREIGN_INDIC_RE, "");
+}
+
 export function replyLanguageInstruction(text: string): string {
+  const allowOtherScripts = userRequestedOtherScript(text);
+  const noDriftRule = allowOtherScripts
+    ? ""
+    : " STRICT SCRIPT RULE: NEVER switch to or mix Tamil (தமிழ்), Hindi/Devanagari (हिन्दी), Malayalam, Telugu, Kannada, Bengali, Gujarati, or Punjabi characters anywhere in your reply. NEVER output garbled symbol sequences such as !$# in prose. Use clean Sinhala Unicode (සිංහල) only, plus English only for proper nouns, technical terms, URLs, and code blocks.";
+
   for (const ch of text) {
     const code = ch.codePointAt(0);
     if (code !== undefined && code >= 0x0d80 && code <= 0x0dff) {
-      return "පරිශීලකයා සිංහල අකුරින් ලියා ඇත. සම්පූර්ණ පිළිතුර ස්වාභාවික ශ්‍රී ලාංකික සිංහලෙන් පමණක් ලියන්න. English පරිවර්තනයක් හෝ English වාක්‍ය එකතු නොකරන්න. නිසි නාම, තාක්ෂණික නාම සහ කේත පමණක් English විය හැක.";
+      return `පරිශීලකයා සිංහල අකුරින් ලියා ඇත. සම්පූර්ණ පිළිතුර ස්වාභාවික, පැහැදිලි, නිවැරදි ශ්‍රී ලාංකික සිංහලෙන් පමණක් ලියන්න. පිළිතුර මැද දෙමළ, හින්දි හෝ වෙනත් ඉන්දියානු අකුරු කිසිසේත්ම මිශ්‍ර නොකරන්න. English පරිවර්තන එකතු නොකරන්න; නිසි නාම, තාක්ෂණික නාම, URL සහ කේත පමණක් English විය හැක.${noDriftRule}`;
     }
   }
   const words = new Set(text.toLowerCase().match(/[a-z]+/g) || []);
@@ -400,11 +429,15 @@ export function replyLanguageInstruction(text: string): string {
     if (SINGLISH_MARKERS.has(w)) {
       matches += 1;
       if (matches >= 2) {
-        return "The user writes Sinhala in Latin letters (Singlish). Reply only in natural Sri Lankan Sinhala script. Do not add English translation.";
+        return `The user writes Sinhala in Latin letters (Singlish). Reply ONLY in natural, accurate Sri Lankan Sinhala Unicode script. Do NOT add English translation.${noDriftRule}`;
       }
     }
   }
-  return "Reply in clear English unless the user explicitly requests another language.";
+  return `Reply in clear, confident, well-structured English unless the user explicitly requests another language.${
+    allowOtherScripts
+      ? ""
+      : " NEVER mix unrelated scripts such as Tamil or Hindi/Devanagari into your reply, and avoid garbled punctuation sequences."
+  }`;
 }
 
 export function resolveUiLang(explicit: unknown, text: string): UiLang {
@@ -809,7 +842,11 @@ export function buildGeminiChatPayload(
       thinkingConfig: { thinkingLevel: "MINIMAL" },
     };
   } else if (!/^gemini-4-/.test(model)) {
-    payload.generationConfig = { temperature: 0.4, maxOutputTokens: 2048 };
+    payload.generationConfig = {
+      temperature: 0.22,
+      topP: 0.88,
+      maxOutputTokens: 4096,
+    };
   }
   if (webSearch) {
     payload.tools = [{ google_search: {} }];
