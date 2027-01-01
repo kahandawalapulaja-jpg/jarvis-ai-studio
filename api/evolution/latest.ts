@@ -1,7 +1,7 @@
 import {
   getNextColomboScheduleIso,
   readLatestEvolution,
-} from "../_lib/dailyEvolution.ts";
+} from "../_lib/dailyEvolution.js";
 
 interface ServerlessRes {
   status: (code: number) => ServerlessRes;

@@ -7,7 +7,7 @@ import {
   loadAiConfig,
   logEvent,
   type GroundingSource,
-} from "./aiReliability.ts";
+} from "./aiReliability.js";
 
 export type EvolutionSourceMode =
   | "gemini-grounded"

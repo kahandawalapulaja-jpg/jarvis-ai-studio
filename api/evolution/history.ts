@@ -1,7 +1,7 @@
 import {
   getNextColomboScheduleIso,
   readEvolutionHistory,
-} from "../_lib/dailyEvolution.ts";
+} from "../_lib/dailyEvolution.js";
 
 interface ServerlessReq {
   query?: Record<string, string | string[] | undefined>;

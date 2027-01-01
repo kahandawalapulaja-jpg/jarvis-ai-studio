@@ -1,4 +1,4 @@
-import { loadAiConfig, verifyBearerToken } from "../_lib/aiReliability.ts";
+import { loadAiConfig, verifyBearerToken } from "../_lib/aiReliability.js";
 
 interface ServerlessReq {
   method?: string;

@@ -1,4 +1,4 @@
-import { getUptimeSeconds } from "./_lib/aiReliability.ts";
+import { getUptimeSeconds } from "./_lib/aiReliability.js";
 
 interface ServerlessRes {
   status: (code: number) => ServerlessRes;

@@ -10,7 +10,7 @@ import {
   recordMetric,
   resolveUiLang,
   sanitizeSvgArtwork,
-} from "./_lib/aiReliability.ts";
+} from "./_lib/aiReliability.js";
 
 interface ServerlessReq {
   method?: string;

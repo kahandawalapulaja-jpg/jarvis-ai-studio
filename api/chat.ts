@@ -16,13 +16,13 @@ import {
   sanitizeResponseText,
   streamGeminiModelsWithFallback,
   streamSecondaryProvider,
-} from "./_lib/aiReliability.ts";
+} from "./_lib/aiReliability.js";
 import type {
   AiContentMessage,
   AiContentPart,
   ChatMode,
   GroundingSource,
-} from "./_lib/aiReliability.ts";
+} from "./_lib/aiReliability.js";
 
 interface ServerlessReq {
   method?: string;

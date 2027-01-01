@@ -1,8 +1,8 @@
 {
-  "dateKey": "2026-12-26",
-  "version": "daily-2026-12-26",
-  "generatedAt": "2026-12-26T13:25:13.320Z",
-  "colomboTimestamp": "26 Dec 2026, 06:55 pm (Asia/Colombo)",
+  "dateKey": "2027-01-02",
+  "version": "daily-2027-01-02",
+  "generatedAt": "2027-01-01T18:59:29.780Z",
+  "colomboTimestamp": "02 Jan 2027, 12:29 am (Asia/Colombo)",
   "scheduleCronUtc": "35 18 * * *",
   "scheduleLabel": "12:05 AM Asia/Colombo (daily)",
   "sourceMode": "gemini-generated",
@@ -10,74 +10,74 @@
   "honestNoticeEn": "Gemini model weights are never retrained. JARVIS AI evolves daily by saving grounded knowledge with verified source links, rotating playable game missions, and shipping tested updates.",
   "honestNoticeSi": "Gemini AI model weights කිසිදා retrain නොවේ. JARVIS AI දිනපතා දියුණු වන්නේ සත්‍යාපිත මූලාශ්‍ර සබැඳි (source links) සහිත දැනුම, අලුත් game missions සහ පරීක්ෂා කළ code updates හරහාය.",
   "titleEn": "JARVIS Daily Tech & AI Briefing",
-  "titleSi": "ජාවිස් දෛනික තාක්ෂණ සහ කෘත්‍රිම බුද්ධි වාර්තාව",
-  "summaryEn": "Today's briefing covers recent global developments in artificial intelligence, software engineering updates, and technology insights. Stay updated with cutting-edge innovations curated daily.",
-  "summarySi": "අද දින වාර්තාව කෘත්‍රිම බුද්ධිය, මෘදුකාංග ඉංජිනේරු විද්‍යාව සහ තාක්ෂණික නවෝත්පාදන පිළිබඳ නවතම තොරතුරු ගෙන එයි. දිනපතා යාවත්කාලීන වන තාක්ෂණික දැනුම ලබා ගන්න.",
+  "titleSi": "ජාවිස් දෛනික තාක්ෂණ සහ AI වාර්තාව",
+  "summaryEn": "Welcome to today's curated update on artificial intelligence, software engineering developments, and technology breakthroughs. Stay ahead with top insights carefully curated by JARVIS AI.",
+  "summarySi": "කෘත්‍රිම බුද්ධිය, මෘදුකාංග ඉංජිනේරු සංවර්ධනය සහ තාක්ෂණික දියුණුව පිළිබඳ අද දින සංක්ෂිප්ත වාර්තාව වෙත සාදරයෙන් පිළිගනිමු. ජාවිස් AI මඟින් සකස් කරන ලද ප්‍රධාන තොරතුරු මෙහි ඇතුළත් වේ.",
   "highlights": [
-    "Recent advances in machine learning optimization and framework performance.",
-    "Updates on software engineering best practices for scalable cloud architectures.",
-    "Global technology trends focusing on developer productivity and secure coding."
+    "Exploring recent advancements in artificial intelligence models and frameworks.",
+    "Updates on global software engineering practices and cloud development.",
+    "Localized technology insights curated directly in Sri Lanka by JARVIS AI."
   ],
   "knowledge": [
     {
       "topic": "AI",
-      "titleEn": "Advances in Neural Network Efficiency",
-      "titleSi": "ස්නායු ජාල කාර්යක්ෂමතාවයේ දියුණුව",
-      "summaryEn": "Recent AI research highlights new techniques for optimizing transformer models to run efficiently on edge hardware.",
-      "summarySi": "ප්‍රතිසංස්කරණ ආකෘති දාර යන්ත්‍රෝපකරණ මත කාර්යක්ෂමව ක්‍රියාත්මක කිරීම සඳහා නව ප්‍රශස්තිකරණ ක්‍රමවේද AI පර්යේෂණ මගින් පෙන්වා දෙයි.",
-      "sourceTitle": "MIT Technology Review",
-      "sourceUrl": "https://www.technologyreview.com/"
+      "titleEn": "Advancements in Open Source Machine Learning",
+      "titleSi": "විවෘත මූලාශ්‍ර යන්ත්‍ර ඉගෙනුම් දියුණුව",
+      "summaryEn": "Global developers continue to release optimized machine learning frameworks that accelerate local and cloud-based AI deployment.",
+      "summarySi": "ගෝලීය සංවර්ධකයින් විසින් දේශීය හා ක්උඩ් පදනම් කරගත් AI යෙදුම් වේගවත් කරන ප්‍රශස්ත යන්ත්‍ර ඉගෙනුම් රාමු අඛණ්ඩව නිකුත් කරයි.",
+      "sourceTitle": "GitHub",
+      "sourceUrl": "https://github.com/trending"
     },
     {
       "topic": "Dev",
-      "titleEn": "Modern Cloud Native Security Protocols",
-      "titleSi": "නවීන ක්ලවුඩ් ආරක්ෂක ප්‍රොටෝකෝල",
-      "summaryEn": "Software engineering teams are adopting zero-trust architectures to secure distributed microservices.",
-      "summarySi": "මෘදුකාංග ඉංජිනේරු කණ්ඩායම් බෙදා හරින ලද මයික්‍රොසර්විස් ආරක්ෂා කිරීම සඳහා ශුන්‍ය-විශ්වාස වාස්තුවිද්‍යා ක්‍රමවේද අනුගමනය කරමින් සිටී.",
-      "sourceTitle": "InfoQ",
-      "sourceUrl": "https://www.infoq.com/"
+      "titleEn": "Modern Software Engineering Trends for 2027",
+      "titleSi": "2027 සඳහා නවීන මෘදුකාංග ඉංජිනේරු ප්‍රවණතා",
+      "summaryEn": "Software engineering teams are adopting more automated CI/CD pipelines and robust microservices architecture for enhanced scalability.",
+      "summarySi": "මෘදුකාංග ඉංජිනේරු කණ්ඩායම් වැඩි දියුණු කළ පරිමාණය සඳහා ස්වයංක්‍රීය CI/CD পাইপলাইন සහ ශක්තිමත් මයික්‍රෝ සේවා ගෘහ නිර්මාණ ශිල්පය අනුගමනය කරමින් සිටී.",
+      "sourceTitle": "IEEE Computer Society",
+      "sourceUrl": "https://www.computer.org/"
     },
     {
-      "topic": "Science",
-      "titleEn": "Quantum Computing Algorithm Enhancements",
-      "titleSi": "ක්වොන්ටම් පරිගණක ඇල්ගොරිතම වැඩිදියුණු කිරීම්",
-      "summaryEn": "Scientists have demonstrated improved error correction protocols for stable quantum bit operations.",
-      "summarySi": "ස්ථාවර ක්වන්ටම් බිට් ක්‍රියාකාරිත්වය සඳහා වැඩිදියුණු කළ දෝෂ නිවැරදි කිරීමේ ප්‍රොටෝකෝල විද්‍යාඥයන් විසින් ප්‍රදර්ශනය කර ඇත.",
-      "sourceTitle": "Nature",
-      "sourceUrl": "https://www.nature.com/"
+      "topic": "Sri Lanka",
+      "titleEn": "Sri Lanka Tech Ecosystem Growth",
+      "titleSi": "ශ්‍රී ලංකා තාක්ෂණ පරිසර පද්ධතියේ වර්ධනය",
+      "summaryEn": "Local tech initiatives and developer communities in Sri Lanka are expanding collaborative software projects and digital literacy programs.",
+      "summarySi": "ශ්‍රී ලංකාවේ දේශීය තාක්ෂණික මුලපිරීම් සහ සංවර්ධක ප්‍රජාවන් සහයෝගී මෘදුකාංග ව්‍යාපෘති සහ ඩිජිටල් සාක්ෂරතා වැඩසටහන් පුළුල් කරමින් සිටී.",
+      "sourceTitle": "ICTA Sri Lanka",
+      "sourceUrl": "https://www.icta.lk/"
     }
   ],
   "gameDrop": {
     "featuredGame": "storm",
     "titleEn": "Storm Blade Arena Showdown",
     "titleSi": "ස්ටෝම් බ්ලේඩ් ක්‍රීඩාංගණ සටන",
-    "missionEn": "Defeat the arena rival using optimal combo attacks.",
-    "missionSi": "ප්‍රශස්ත කොම්බෝ ප්‍රහාර භාවිතයෙන් ක්‍රීඩාංගණ ප්‍රතිවාදියා පරාජය කරන්න.",
+    "missionEn": "Defeat the rival fighter in the cyber arena using precise martial arts combos.",
+    "missionSi": "නිරවද්‍ය සටන් කලාවන් භාවිතා කරමින් සයිබර් ක්‍රීඩාංගණයේ ප්‍රතිවාදියා පරාජය කරන්න.",
     "xpBonus": 80,
     "stormBladeChallenge": {
       "playerFighter": "KAZE",
       "rivalFighter": "GIN",
-      "arenaTheme": "Cyber Dojo Matrix",
-      "ruleEn": "Win within two rounds using quick strikes.",
-      "ruleSi": "වේගවත් ප්‍රහාර භාවිතයෙන් වට දෙකක් තුළ ජයග්‍රහණය කරන්න.",
+      "arenaTheme": "Neon Cyber Colosseum",
+      "ruleEn": "Win the duel without taking more than 50% damage.",
+      "ruleSi": "සියයට 50කට වඩා හානියක් සිදු නොවී ද්වීද්‍රව්‍යය ජය ගන්න.",
       "bonusXp": 80
     },
     "robotArenaBoss": {
-      "bossName": "OMEGA-CORE-X",
-      "titleEn": "Autonomous Sentinel Unit",
+      "bossName": "OMEGA-CORE-9",
+      "titleEn": "Cybernetic Enforcer",
       "hpMultiplier": 1.2,
-      "aggression": "normal",
+      "aggression": "high",
       "rewardEn": "+80 XP bonus badge"
     },
     "spaceSector": {
       "sectorCode": "SL-42",
       "waveCount": 5,
-      "hazardEn": "Asteroid debris field and solar flare interference",
+      "hazardEn": "Asteroid belt radiation storm",
       "targetScore": 1500
     },
     "racingCircuit": {
-      "trackName": "Neon Valley Circuit",
-      "hazardEn": "Sudden hairpin turns and slick asphalt patches",
+      "trackName": "Colombo Cyber Circuit",
+      "hazardEn": "Slick asphalt and digital grid obstacles",
       "targetDistance": 2000,
       "nitroBonus": 4
     },
@@ -87,10 +87,10 @@
       "targetMoves": 70
     },
     "memoryTheme": {
-      "themeName": "Quantum Circuits",
+      "themeName": "Quantum Circuit Elements",
       "targetCombo": 4
     }
   },
   "sources": [],
-  "runId": "evo-eda15953"
+  "runId": "evo-d8b70369"
 }

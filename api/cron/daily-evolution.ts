@@ -1,8 +1,8 @@
-import { verifyBearerToken } from "../_lib/aiReliability.ts";
+import { verifyBearerToken } from "../_lib/aiReliability.js";
 import {
   getNextColomboScheduleIso,
   runDailyEvolution,
-} from "../_lib/dailyEvolution.ts";
+} from "../_lib/dailyEvolution.js";
 
 interface ServerlessReq {
   method?: string;
