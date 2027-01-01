@@ -134,7 +134,7 @@ interface SpeechRecognitionInstance {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
-const ASPECT_RATIOS: ImageAspectRatio[] = ["1:1", "16:9", "4:3", "9:16"];
+const ASPECT_RATIOS: ImageAspectRatio[] = ["1:1", "3:4", "4:5", "16:9", "4:3", "9:16"];
 
 function formatTime(ts: number): string {
   try {
@@ -845,11 +845,12 @@ export function WorkspacePage({
     }
     const img = new Image();
     img.onload = () => {
-      const w = img.naturalWidth ? img.naturalWidth * 2 : 2048;
-      const h = img.naturalHeight ? img.naturalHeight * 2 : 2048;
+      const baseW = img.naturalWidth || 1024;
+      const baseH = img.naturalHeight || 1024;
+      const scale = Math.min(2, 2560 / Math.max(baseW, baseH));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.min(w, 2560);
-      canvas.height = Math.min(h, 2560);
+      canvas.width = Math.max(1, Math.round(baseW * scale));
+      canvas.height = Math.max(1, Math.round(baseH * scale));
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.fillStyle = "#070b14";
@@ -3316,13 +3317,18 @@ export function WorkspacePage({
                         <button
                           type="button"
                           onClick={() => setImageFormat("raster")}
+                          title={
+                            isSi
+                              ? "Photorealistic AI Photo සඳහා billing සක්‍රීය කළ Gemini API Key එකක් අවශ්‍යයි"
+                              : "Photorealistic AI Photo requires a billing-enabled Gemini API key"
+                          }
                           className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
                             imageFormat === "raster"
                               ? "bg-slate-900 text-white dark:bg-slate-700"
                               : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
                           }`}
                         >
-                          AI Photo
+                          Pro Photo (Paid)
                         </button>
                       </div>
                       <div className="flex items-center gap-1">
@@ -3341,6 +3347,13 @@ export function WorkspacePage({
                           </button>
                         ))}
                       </div>
+                      {imageFormat === "raster" && (
+                        <span className="text-[11px] text-amber-700 dark:text-amber-300">
+                          {isSi
+                            ? "නොමිලේ සැකසුමට Free Art (HD PNG/SVG) භාවිත කරන්න."
+                            : "Free tier supports Free Art (HD PNG/SVG)."}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>

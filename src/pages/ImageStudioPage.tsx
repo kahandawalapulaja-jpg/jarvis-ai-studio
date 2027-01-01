@@ -34,10 +34,12 @@ interface ImageStudioPageProps {
 
 type ColorMood = "sunset" | "neon" | "ocean" | "emerald" | "royal" | "pastel";
 
-const ASPECT_RATIOS: ImageAspectRatio[] = ["16:9", "1:1", "4:3", "9:16"];
+const ASPECT_RATIOS: ImageAspectRatio[] = ["1:1", "3:4", "4:5", "16:9", "4:3", "9:16"];
 
 const DIMENSIONS: Record<ImageAspectRatio, { w: number; h: number }> = {
   "1:1": { w: 2048, h: 2048 },
+  "3:4": { w: 1800, h: 2400 },
+  "4:5": { w: 1920, h: 2400 },
   "16:9": { w: 2560, h: 1440 },
   "4:3": { w: 2048, h: 1536 },
   "9:16": { w: 1440, h: 2560 },
@@ -109,6 +111,14 @@ const INSPIRATIONS: Array<{
   mood: ColorMood;
   ratio: ImageAspectRatio;
 }> = [
+  {
+    titleSi: "2027 නව වසර සුබපැතුම්",
+    titleEn: "2027 Greeting Poster",
+    prompt: "Elegant 2027 Sri Lankan New Year greeting poster with radiant golden sunrise halo, blooming pink lotus flowers, glowing brass oil lamps, white peace dove, misty mountains with white stupa, and clear Sinhala greeting text '2027 සුබ නව වසරක් වේවා!'",
+    style: "editorial",
+    mood: "royal",
+    ratio: "3:4",
+  },
   {
     titleSi: "සීගිරිය හිරු උදාව",
     titleEn: "Sigiriya Sunrise",

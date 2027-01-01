@@ -95,7 +95,7 @@ export const VALID_MODES = new Set<ChatMode>([
   "ideas",
 ]);
 
-export const VALID_ASPECT_RATIOS = new Set(["1:1", "16:9", "4:3", "9:16"]);
+export const VALID_ASPECT_RATIOS = new Set(["1:1", "3:4", "4:5", "16:9", "4:3", "9:16"]);
 
 export const MODE_PROMPTS: Record<ChatMode, string> = {
   chat: "Answer the user's exact question accurately, clearly, and naturally.",
@@ -1634,6 +1634,10 @@ export function getSvgDimensions(aspectRatio: string): {
       return { width: 1280, height: 720 };
     case "4:3":
       return { width: 1024, height: 768 };
+    case "3:4":
+      return { width: 900, height: 1200 };
+    case "4:5":
+      return { width: 960, height: 1200 };
     case "9:16":
       return { width: 720, height: 1280 };
     default:
@@ -1660,21 +1664,26 @@ export function buildSvgArtworkPayload(
     mood && SVG_MOOD_PALETTES[mood]
       ? `\n- Color mood palette: ${SVG_MOOD_PALETTES[mood]}`
       : "";
+  const hasSinhala = /[\u0D80-\u0DFF]/.test(prompt);
+  const typographyHint = hasSinhala
+    ? `\n- Sinhala text rule: Render requested Sinhala text cleanly with font-family="'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", bold weight, centered or balanced away from focal art, with a soft dark/gold halo or translucent backdrop ribbon so every letter is crystal clear and readable.`
+    : `\n- If the user requests a greeting card, poster, banner, or title text, use crisp layered typography (font-family="'Outfit', 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif") with balanced hierarchy and subtle shadow/glow for high contrast.`;
   return {
     system_instruction: {
       parts: [
         {
-          text: `You are a world-class editorial vector illustrator and poster artist (Behance / Dribbble featured level).
-Create a breathtaking, museum-grade, layered original SVG artwork that faithfully depicts the user's prompt.
+          text: `You are a world-class editorial vector illustrator, festival poster artist, and graphic designer (Behance / Dribbble featured level).
+Create a breathtaking, richly layered, print-ready original SVG artwork that faithfully depicts the user's prompt.
 Strict rules:
 - Output ONLY raw valid SVG markup starting with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"> and ending with </svg>.
 - Do NOT include markdown fences, comments, prose, <script>, <foreignObject>, <iframe>, <image>, event handlers, or external URLs.
 - Use rich visual craft:
-  1. Multi-stop <linearGradient> and <radialGradient> skies, atmospheres, and surface shading inside <defs>.
-  2. Soft lighting via <filter id="softGlow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> (or subtle blur shadows) where it elevates sun/moon/neon/lamps.
-  3. Clear depth stacking: distant sky & light source -> atmospheric haze -> midground landmarks/architecture/clouds -> crisp hero focal subject with highlights & rim light -> foreground framing elements & subtle reflections/water ripples -> balanced vignette.
-  4. Cohesive harmonious colors, clean curves (C/Q/S paths), artistic composition, and crisp proportions.${paletteHint}
-- Keep markup clean and complete (roughly 4 KB to 12 KB, around 55-120 SVG elements total) and ALWAYS close cleanly with </svg>.`,
+  1. Multi-stop <linearGradient> and <radialGradient> skies, warm sunlight halos, golden metallic sheen, and smooth surface shading inside <defs>.
+  2. Soft atmospheric lighting via <filter id="softGlow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> and <filter id="softShadow"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.32"/></filter> to elevate focal subjects, oil lamps, lotus flowers, sun/moon, or neon lights.
+  3. Clear depth stacking: luminous sky & sunbeams -> distant mountains/stupas/clouds haze -> midground landmarks/architecture -> detailed focal subject with rim lighting & layered petals/folds -> ornamental frame or foreground florals/lamps/water reflections -> subtle vignette.
+  4. When designing greeting cards or festival posters, frame edges tastefully with golden corner motifs, blooming lotus/frangipani petals, or sparkling bokeh particles without crowding the subject or text.
+  5. Cohesive harmonious colors, graceful cubic/quadratic curves (C/Q/S paths), and refined proportions.${paletteHint}${typographyHint}
+- Keep markup clean, richly detailed, and complete (roughly 6 KB to 22 KB, around 80-180 SVG elements total) and ALWAYS close cleanly with </svg>.`,
         },
       ],
     },
@@ -1683,14 +1692,14 @@ Strict rules:
         role: "user",
         parts: [
           {
-            text: `Design a stunning, complete ${width}x${height} (${aspectRatio}) vector SVG artwork for: ${prompt}`,
+            text: `Design a stunning, richly detailed, complete ${width}x${height} (${aspectRatio}) vector SVG artwork for: ${prompt}`,
           },
         ],
       },
     ],
     generationConfig: {
-      temperature: 0.65,
-      maxOutputTokens: 8192,
+      temperature: 0.6,
+      maxOutputTokens: 12288,
     },
   };
 }
@@ -1754,7 +1763,7 @@ export function sanitizeSvgArtwork(
     cleaned = openTag + cleaned.slice(openTagMatch[0].length);
   }
 
-  if (cleaned.length > 60_000) return null;
+  if (cleaned.length > 90_000) return null;
   return cleaned;
 }
 

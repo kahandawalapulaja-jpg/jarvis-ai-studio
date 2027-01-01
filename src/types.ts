@@ -18,7 +18,7 @@ export type AppRoute =
   | "terms"
   | "contact";
 
-export type ImageAspectRatio = "1:1" | "16:9" | "4:3" | "9:16";
+export type ImageAspectRatio = "1:1" | "3:4" | "4:5" | "16:9" | "4:3" | "9:16";
 
 export type ImageStyle =
   | "photorealistic"
