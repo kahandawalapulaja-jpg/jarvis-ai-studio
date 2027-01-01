@@ -42,6 +42,8 @@ import {
   Sparkles,
   Square,
   Sun,
+  Sunrise,
+  Sunset,
   ThumbsDown,
   ThumbsUp,
   Trash2,
@@ -100,6 +102,7 @@ import {
   type EvolutionRecord,
 } from "../utils/dailyEvolutionClient.ts";
 import { getRankInfo, loadStormRank, saveStormRank } from "../utils/gameRank.ts";
+import { getTimeGreetingParts, useCurrentTime } from "../utils/greeting.ts";
 import {
   addMemoryItem,
   extractMemoryFactFromPrompt,
@@ -159,28 +162,6 @@ function hasSinhalaScript(text: string): boolean {
     if (code !== undefined && code >= 0x0d80 && code <= 0x0dff) return true;
   }
   return false;
-}
-
-function getTimeGreeting(isSi: boolean, name: string): string {
-  const hour = new Date().getHours();
-  if (isSi) {
-    const sal =
-      hour < 12
-        ? "සුබ උදෑසනක්"
-        : hour < 17
-          ? "සුබ දහවලක්"
-          : hour < 21
-            ? "සුබ සන්ධ්‍යාවක්"
-            : "සුබ රාත්‍රියක්";
-    return name ? `${sal}, ${name}!` : `${sal}! මම JARVIS AI`;
-  }
-  const sal =
-    hour < 12
-      ? "Good morning"
-      : hour < 17
-        ? "Good afternoon"
-        : "Good evening";
-  return name ? `${sal}, ${name}` : `${sal}. How can I help?`;
 }
 
 function getDateBucket(ts: number, isSi: boolean): string {
@@ -326,6 +307,24 @@ export function WorkspacePage({
   const memoryCount = useMemo(() => parseMemoryItems(profile.memory).length, [profile.memory]);
   const greetingName =
     profile.name || (isCreator ? (isSi ? "පුලජ" : "Pulaja") : "");
+  const currentTime = useCurrentTime();
+  const timeGreeting = getTimeGreetingParts(isSi, greetingName, currentTime);
+  const GreetingIcon =
+    timeGreeting.period === "morning"
+      ? Sunrise
+      : timeGreeting.period === "afternoon"
+        ? Sun
+        : timeGreeting.period === "evening"
+          ? Sunset
+          : Moon;
+  const greetingIconColor =
+    timeGreeting.period === "morning"
+      ? "text-amber-500 dark:text-amber-300"
+      : timeGreeting.period === "afternoon"
+        ? "text-sky-600 dark:text-sky-300"
+        : timeGreeting.period === "evening"
+          ? "text-orange-500 dark:text-orange-300"
+          : "text-indigo-500 dark:text-indigo-300";
   const [hasNewEvolution, setHasNewEvolution] = useState(false);
   const [latestBrief, setLatestBrief] = useState<EvolutionRecord | null>(null);
 
@@ -2169,8 +2168,17 @@ export function WorkspacePage({
                   </p>
                 )}
 
-                <h1 className="font-display relative mt-4 max-w-2xl text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">
-                  {getTimeGreeting(isSi, greetingName)}
+                <p className="relative mt-4 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                  <GreetingIcon className={`h-3.5 w-3.5 ${greetingIconColor}`} />
+                  <span>{timeGreeting.salutation}</span>
+                  <span aria-hidden="true" className="opacity-45">·</span>
+                  <span className="font-normal text-slate-500 dark:text-slate-400">
+                    {timeGreeting.subtitle}
+                  </span>
+                </p>
+
+                <h1 className="font-display relative mt-2 max-w-2xl text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">
+                  {timeGreeting.heading}
                 </h1>
                 <p className="relative mt-3 max-w-lg sinhala-text text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                   {isSi

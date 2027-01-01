@@ -11,10 +11,14 @@ import {
   Image as ImageIcon,
   Loader2,
   Mic,
+  Moon,
   Play,
   RotateCcw,
   ShieldCheck,
   Smartphone,
+  Sun,
+  Sunrise,
+  Sunset,
   Wand2,
 } from "lucide-react";
 import workspaceShowcase from "../assets/images/hero_jarvis_workspace_1797657269896.jpg";
@@ -40,6 +44,7 @@ import {
   fetchLatestEvolution,
   type EvolutionRecord,
 } from "../utils/dailyEvolutionClient.ts";
+import { getTimeGreetingParts, useCurrentTime } from "../utils/greeting.ts";
 
 interface LandingPageProps {
   uiLang: UiLang;
@@ -87,6 +92,24 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
   const [activeCustomBackdrop, setActiveCustomBackdrop] =
     useState<CustomBackdropRecord | null>(() => loadCustomBackdrop());
   const isSi = uiLang === "si";
+  const currentTime = useCurrentTime();
+  const timeGreeting = getTimeGreetingParts(isSi, "", currentTime);
+  const GreetingIcon =
+    timeGreeting.period === "morning"
+      ? Sunrise
+      : timeGreeting.period === "afternoon"
+        ? Sun
+        : timeGreeting.period === "evening"
+          ? Sunset
+          : Moon;
+  const greetingIconColor =
+    timeGreeting.period === "morning"
+      ? "text-amber-500 dark:text-amber-300"
+      : timeGreeting.period === "afternoon"
+        ? "text-sky-600 dark:text-sky-300"
+        : timeGreeting.period === "evening"
+          ? "text-orange-500 dark:text-orange-300"
+          : "text-indigo-500 dark:text-indigo-300";
 
   useEffect(() => {
     return subscribeBackdropChange((rec) => {
@@ -240,10 +263,17 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
       <section className="relative mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20 lg:pb-16">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col justify-center lg:col-span-6">
-            <p className="text-sm font-medium text-sky-700 dark:text-sky-400">
-              {isSi
-                ? "Pulaja Kahandawala · ශ්‍රී ලංකාව"
-                : "Pulaja Kahandawala · Built in Sri Lanka"}
+            <p className="inline-flex flex-wrap items-center gap-2 text-sm font-medium text-sky-700 dark:text-sky-400">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                <GreetingIcon className={`h-4 w-4 ${greetingIconColor}`} />
+                <span>{timeGreeting.salutation}</span>
+              </span>
+              <span aria-hidden="true" className="opacity-45">·</span>
+              <span>
+                {isSi
+                  ? "Pulaja Kahandawala · ශ්‍රී ලංකාව"
+                  : "Pulaja Kahandawala · Built in Sri Lanka"}
+              </span>
             </p>
             <h1 className="font-display mt-4 max-w-xl text-balance text-[clamp(2.4rem,4.5vw,3.9rem)] leading-[1.06] font-bold tracking-tight text-slate-950 dark:text-white">
               {isSi

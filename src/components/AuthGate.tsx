@@ -13,6 +13,8 @@ import {
   Moon,
   Sparkles,
   Sun,
+  Sunrise,
+  Sunset,
   User as UserIcon,
 } from "lucide-react";
 import jarvisHeroColombo from "../assets/images/jarvis_hero_v3_1798294135034.jpg";
@@ -35,6 +37,7 @@ import {
   type CustomBackdropRecord,
 } from "../utils/backdropPreference.ts";
 import { loadStormRank, saveStormRank } from "../utils/gameRank.ts";
+import { getTimeGreetingParts, useCurrentTime } from "../utils/greeting.ts";
 import { BrandLogo } from "./BrandLogo.tsx";
 
 interface AuthGateProps {
@@ -85,6 +88,24 @@ export function AuthGate({
   const isSi = profile.uiLang === "si";
   const isDark = profile.theme === "dark";
   const strength = getPasswordStrength(password);
+  const currentTime = useCurrentTime();
+  const timeGreeting = getTimeGreetingParts(isSi, "", currentTime);
+  const GreetingIcon =
+    timeGreeting.period === "morning"
+      ? Sunrise
+      : timeGreeting.period === "afternoon"
+        ? Sun
+        : timeGreeting.period === "evening"
+          ? Sunset
+          : Moon;
+  const greetingIconColor =
+    timeGreeting.period === "morning"
+      ? "text-amber-500 dark:text-amber-300"
+      : timeGreeting.period === "afternoon"
+        ? "text-sky-600 dark:text-sky-300"
+        : timeGreeting.period === "evening"
+          ? "text-orange-500 dark:text-orange-300"
+          : "text-indigo-500 dark:text-indigo-300";
 
   useEffect(() => {
     return subscribeBackdropChange((rec) => setCustomBackdrop(rec));
@@ -390,7 +411,12 @@ export function AuthGate({
                   </span>
                 </div>
 
-                <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-slate-950 lg:mt-0 dark:text-white">
+                <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 lg:mt-0 dark:text-slate-300">
+                  <GreetingIcon className={`h-3.5 w-3.5 ${greetingIconColor}`} />
+                  <span>{timeGreeting.salutation}</span>
+                </p>
+
+                <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
                   {authMode === "signin"
                     ? isSi
                       ? "ගිණුමෙන් පිවිසෙන්න"
