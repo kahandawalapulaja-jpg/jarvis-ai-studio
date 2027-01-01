@@ -108,8 +108,8 @@ export function AuthGate({
         saveStormRank(mergedRank);
         onUpdateProfile({
           ...profile,
-          name: profile.name || cloud.displayName || fallbackDisplayName,
-          memory: cloud.memory || profile.memory,
+          name: cloud.displayName || fallbackDisplayName || profile.name,
+          memory: cloud.memory || "",
         });
       } else {
         const chosenName = profile.name || fallbackDisplayName;
@@ -706,9 +706,25 @@ export function AuthGate({
                     <span>{isSi ? "යාවත්කාලීන" : "Updates"}</span>
                   </button>
                 </div>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                  © JARVIS AI
-                </span>
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("privacy")}
+                    className="hover:text-slate-950 dark:hover:text-white"
+                  >
+                    {isSi ? "පෞද්ගලිකත්වය" : "Privacy"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("terms")}
+                    className="hover:text-slate-950 dark:hover:text-white"
+                  >
+                    {isSi ? "නියමයන්" : "Terms"}
+                  </button>
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                    © JARVIS AI
+                  </span>
+                </div>
               </div>
             </section>
           </div>

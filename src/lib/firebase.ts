@@ -33,6 +33,7 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export const ADMIN_EMAIL = "kahandawalapulaja@gmail.com";
 
@@ -176,10 +177,26 @@ export function getFriendlyAuthError(err: unknown, isSi: boolean): string {
     case "auth/popup-closed-by-user":
     case "auth/cancelled-popup-request":
       return isSi ? "Google Sign-In අවලංගු කළා." : "Google sign-in was cancelled.";
+    case "auth/popup-blocked":
+      return isSi
+        ? "ඔබේ browser එක popup එක අවහිර කළා. Popups allow කරලා නැවත Google සමඟ පිවිසෙන්න."
+        : "Your browser blocked the sign-in popup. Please allow popups and try again.";
+    case "auth/unauthorized-domain":
+      return isSi
+        ? "මෙම වෙබ් ලිපිනය සඳහා Google Sign-In තවමත් අනුමත කර නැත."
+        : "Sign-in is not yet authorized for this web address.";
+    case "auth/account-exists-with-different-credential":
+      return isSi
+        ? "මෙම ඊමේල් ලිපිනය වෙනත් පිවිසුම් ක්‍රමයකින් ලියාපදිංචි වී ඇත. Google හෝ ඊමේල් මඟින් නැවත උත්සාහ කරන්න."
+        : "An account already exists with this email using a different sign-in method.";
+    case "auth/user-disabled":
+      return isSi
+        ? "මෙම ගිණුම දැනට අක්‍රීය කර ඇත."
+        : "This account has been disabled.";
     case "auth/operation-not-allowed":
       return isSi
-        ? "Email/Password Sign-In Firebase Console හි සක්‍රීය කර නැත. Google සමඟ පිවිසෙන්න."
-        : "Email/Password sign-in is not enabled in Firebase Authentication yet. You can continue with Google for now.";
+        ? "ඊමේල් පිවිසුම දැනට ලබාගත නොහැක. කරුණාකර Google සමඟ පිවිසෙන්න."
+        : "Email sign-in is currently unavailable. Please continue with Google.";
     case "auth/network-request-failed":
       return isSi
         ? "අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න."
