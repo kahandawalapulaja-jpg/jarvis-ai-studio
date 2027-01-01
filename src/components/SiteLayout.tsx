@@ -1,7 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
+import siteBackdropDark from "../assets/images/site_backdrop_dark_v3_1798294134897.jpg";
+import siteBackdropLight from "../assets/images/site_backdrop_light_1798290941927.jpg";
 import type { AppRoute, ThemeMode, UiLang } from "../types.ts";
+import {
+  loadCustomBackdrop,
+  subscribeBackdropChange,
+  type CustomBackdropRecord,
+} from "../utils/backdropPreference.ts";
 import { BrandLogo } from "./BrandLogo.tsx";
+import { PWAInstallButton } from "./PWAInstallButton.tsx";
 
 interface SiteLayoutProps {
   activeRoute: AppRoute;
@@ -23,13 +31,22 @@ export function SiteLayout({
   children,
 }: SiteLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [customBackdrop, setCustomBackdrop] = useState<CustomBackdropRecord | null>(() =>
+    loadCustomBackdrop()
+  );
   const isSi = uiLang === "si";
 
+  useEffect(() => {
+    return subscribeBackdropChange((record) => {
+      setCustomBackdrop(record);
+    });
+  }, []);
+
   const navLinks: Array<{ route: AppRoute; label: string }> = [
+    { route: "games", label: "Games" },
     { route: "features", label: isSi ? "විශේෂාංග" : "Features" },
     { route: "images", label: isSi ? "රූප සෑදීම" : "Images" },
-    { route: "download", label: isSi ? "Download" : "Download" },
-    { route: "about", label: isSi ? "අප ගැන" : "About" },
+    { route: "download", label: isSi ? "Install App" : "Install" },
   ];
 
   const handleLink = (route: AppRoute) => {
@@ -38,15 +55,55 @@ export function SiteLayout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
+    <div className="relative isolate flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
+      {/* Full-bleed site background layer with measured WCAG contrast scrim */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-slate-50 dark:bg-[#070b14]"
+      >
+        {customBackdrop ? (
+          <img
+            src={customBackdrop.dataUrl}
+            alt=""
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover opacity-85 transition-opacity duration-500"
+          />
+        ) : (
+          <>
+            <img
+              src={siteBackdropLight}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="block h-full w-full object-cover opacity-90 dark:hidden"
+            />
+            <img
+              src={siteBackdropDark}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="hidden h-full w-full object-cover opacity-95 dark:block"
+            />
+          </>
+        )}
+        <div
+          className={`absolute inset-0 ${
+            customBackdrop
+              ? "bg-white/62 dark:bg-[#060911]/66"
+              : "bg-white/52 dark:bg-[#060911]/55"
+          }`}
+        />
+      </div>
+
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#070b14]/85">
+      <header className="sticky top-0 z-40 border-b border-slate-200/75 bg-white/78 backdrop-blur-md dark:border-slate-800/75 dark:bg-[#070b14]/78">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Single-line brand wordmark */}
           <button
             type="button"
-            onClick={() => handleLink("app")}
-            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight text-slate-950 transition-colors hover:text-sky-600 dark:text-white dark:hover:text-sky-400"
+            onClick={() => handleLink("home")}
+            className="font-display inline-flex shrink-0 items-center whitespace-nowrap text-lg font-bold tracking-tight text-slate-950 transition-colors hover:text-sky-600 dark:text-white dark:hover:text-sky-400"
           >
             <span>JARVIS AI</span>
           </button>
@@ -80,7 +137,7 @@ export function SiteLayout({
             <button
               type="button"
               onClick={() => handleLink("app")}
-              className="shrink-0 whitespace-nowrap rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+              className="shrink-0 whitespace-nowrap rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
             >
               {isSi ? "Chat අරඹන්න" : "Open Chat"}
             </button>
@@ -110,6 +167,10 @@ export function SiteLayout({
                 { route: "home" as AppRoute, label: isSi ? "මුල් පිටුව" : "Home" },
                 ...navLinks,
                 {
+                  route: "updates" as AppRoute,
+                  label: isSi ? "දෛනික Updates" : "Daily Updates",
+                },
+                {
                   route: "settings" as AppRoute,
                   label: isSi ? "සැකසුම්" : "Settings",
                 },
@@ -131,6 +192,9 @@ export function SiteLayout({
                   {item.label}
                 </button>
               ))}
+            </div>
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <PWAInstallButton uiLang={uiLang} variant="sidebar" />
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
               <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#070b14]">
@@ -182,7 +246,7 @@ export function SiteLayout({
       <main className="flex-1">{children}</main>
 
       {/* Quiet, Complete Multi-Page Footer */}
-      <footer className="border-t border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#090d16]">
+      <footer className="border-t border-slate-200/80 bg-white/82 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090d16]/82">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2">
@@ -196,8 +260,8 @@ export function SiteLayout({
               </button>
               <p className="mt-3 max-w-sm sinhala-text text-sm text-slate-600 dark:text-slate-400">
                 {isSi
-                  ? "ශ්‍රී ලංකාවේ Pulaja Kahandawala විසින් නිර්මාණය කළ සිංහල, Singlish සහ English AI සහායක වේදිකාව."
-                  : "A Sinhala-first AI assistant platform supporting Sinhala, Singlish, and English. Created by Pulaja Kahandawala in Sri Lanka."}
+                  ? "ශ්‍රී ලංකාවේ Pulaja Kahandawala විසින් නිර්මාණය කළ සිංහල සහ English AI සහායක වේදිකාව."
+                  : "A modern Sinhala and English AI assistant platform created by Pulaja Kahandawala in Sri Lanka."}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -243,6 +307,7 @@ export function SiteLayout({
                     </>
                   )}
                 </button>
+                <PWAInstallButton uiLang={uiLang} variant="compact" />
               </div>
             </div>
 
@@ -258,6 +323,24 @@ export function SiteLayout({
                     className="hover:text-slate-950 dark:hover:text-white"
                   >
                     {isSi ? "AI Chat Workspace" : "AI Chat"}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleLink("games")}
+                    className="hover:text-slate-950 dark:hover:text-white"
+                  >
+                    {isSi ? "JARVIS Games" : "JARVIS Games"}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleLink("updates")}
+                    className="hover:text-slate-950 dark:hover:text-white"
+                  >
+                    {isSi ? "දෛනික Updates" : "Daily Updates"}
                   </button>
                 </li>
                 <li>
@@ -348,7 +431,7 @@ export function SiteLayout({
             <span>
               © {new Date().getFullYear()} JARVIS AI · Created by Pulaja Kahandawala · Sri Lanka
             </span>
-            <span>Sinhala · Singlish · English</span>
+            <span>Sinhala · English</span>
           </div>
         </div>
       </footer>

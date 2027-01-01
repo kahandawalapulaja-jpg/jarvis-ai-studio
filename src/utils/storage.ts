@@ -1,16 +1,17 @@
 import type {
-  ChatMessage,
   Conversation,
   ImageHistoryItem,
   UserProfile,
 } from "../types.ts";
 
 const PROFILE_KEY = "jv-profile-v2";
-const CONVS_KEY = "jv-conversations-v2";
-const IMAGES_KEY = "jv-images-v1";
+const CONVS_KEY = "jv-conversations-v3-fresh";
+const IMAGES_KEY = "jv-images-v2-fresh";
 const LEGACY_NAME_KEY = "jv-name";
 const LEGACY_MEMORY_KEY = "jv-memory";
 const LEGACY_HISTORY_KEY = "jv-history";
+const LEGACY_CONVS_KEY = "jv-conversations-v2";
+const LEGACY_IMAGES_KEY = "jv-images-v1";
 
 export function createId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -66,43 +67,6 @@ export function loadConversations(): Conversation[] {
             typeof item.id === "string" &&
             Array.isArray(item.messages)
         );
-      }
-    }
-
-    const legacyRaw = localStorage.getItem(LEGACY_HISTORY_KEY);
-    if (legacyRaw) {
-      const legacy = JSON.parse(legacyRaw);
-      if (Array.isArray(legacy) && legacy.length > 0) {
-        const now = Date.now();
-        const messages: ChatMessage[] = legacy
-          .filter(
-            (m): m is { role: string; content?: string; image?: string } =>
-              m && typeof m === "object"
-          )
-          .map((m, idx) => ({
-            id: `legacy-${idx}-${now}`,
-            role: m.role === "assistant" ? "assistant" : "user",
-            content: typeof m.content === "string" ? m.content : "",
-            image: typeof m.image === "string" ? m.image : undefined,
-            kind: m.image ? "image" : "chat",
-            createdAt: now - (legacy.length - idx) * 1000,
-          }));
-        const firstUser = messages.find((m) => m.role === "user");
-        const title = firstUser
-          ? firstUser.content.slice(0, 42)
-          : "Imported Chat";
-        const migrated: Conversation[] = [
-          {
-            id: createId(),
-            title,
-            mode: "chat",
-            messages,
-            createdAt: now,
-            updatedAt: now,
-          },
-        ];
-        saveConversations(migrated);
-        return migrated;
       }
     }
     return [];
@@ -171,7 +135,9 @@ export function clearAllLocalData(): void {
   try {
     localStorage.removeItem(CONVS_KEY);
     localStorage.removeItem(LEGACY_HISTORY_KEY);
+    localStorage.removeItem(LEGACY_CONVS_KEY);
     localStorage.removeItem(IMAGES_KEY);
+    localStorage.removeItem(LEGACY_IMAGES_KEY);
   } catch {
     // Ignore
   }

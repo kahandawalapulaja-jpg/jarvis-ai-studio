@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -81,14 +82,36 @@
 
 .hero-glow-dark {
   background:
-    radial-gradient(900px 420px at 18% 0%, rgba(56, 189, 248, 0.14), transparent 65%),
-    radial-gradient(700px 360px at 88% 12%, rgba(14, 165, 233, 0.09), transparent 65%);
+    radial-gradient(1080px 520px at 14% 0%, rgba(14, 165, 233, 0.24), transparent 62%),
+    radial-gradient(880px 480px at 88% 4%, rgba(99, 102, 241, 0.22), transparent 62%),
+    radial-gradient(740px 440px at 50% 34%, rgba(139, 92, 246, 0.12), transparent 72%);
 }
 
 .hero-glow-light {
   background:
-    radial-gradient(900px 420px at 18% 0%, rgba(2, 132, 199, 0.09), transparent 65%),
-    radial-gradient(700px 360px at 88% 12%, rgba(14, 165, 233, 0.06), transparent 65%);
+    radial-gradient(960px 480px at 14% 0%, rgba(2, 132, 199, 0.14), transparent 64%),
+    radial-gradient(800px 440px at 88% 8%, rgba(99, 102, 241, 0.12), transparent 64%),
+    radial-gradient(660px 380px at 52% 28%, rgba(139, 92, 246, 0.06), transparent 70%);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.hero-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 35%, transparent 100%);
+}
+
+.hero-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 35%, transparent 100%);
 }
 
 @keyframes subtle-fade-up {
@@ -127,17 +150,174 @@
   animation-delay: 320ms;
 }
 
+@keyframes frost-skate-a {
+  0% {
+    transform: translateX(48px) translateY(0px);
+  }
+  25% {
+    transform: translateX(140px) translateY(-2px);
+  }
+  50% {
+    transform: translateX(240px) translateY(0px);
+  }
+  75% {
+    transform: translateX(130px) translateY(-1.5px);
+  }
+  100% {
+    transform: translateX(48px) translateY(0px);
+  }
+}
+
+@keyframes frost-skate-b {
+  0% {
+    transform: translateX(180px) translateY(0px);
+  }
+  30% {
+    transform: translateX(290px) translateY(-2px);
+  }
+  65% {
+    transform: translateX(95px) translateY(-1px);
+  }
+  100% {
+    transform: translateX(180px) translateY(0px);
+  }
+}
+
+@keyframes frost-skate-c {
+  0% {
+    transform: translateX(-82px) translateY(0px);
+  }
+  40% {
+    transform: translateX(-185px) translateY(-2px);
+  }
+  80% {
+    transform: translateX(-118px) translateY(-1px);
+  }
+  100% {
+    transform: translateX(-82px) translateY(0px);
+  }
+}
+
+@keyframes frost-skate-d {
+  0% {
+    transform: translateX(-138px) translateY(-0.5px);
+  }
+  45% {
+    transform: translateX(-252px) translateY(-2.5px);
+  }
+  85% {
+    transform: translateX(-176px) translateY(-1px);
+  }
+  100% {
+    transform: translateX(-138px) translateY(-0.5px);
+  }
+}
+
+@keyframes frost-glint-sweep {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateX(-30px) rotate(-12deg);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(120px) rotate(-12deg);
+  }
+}
+
+@keyframes frost-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.78);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes frost-scarf-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes frost-scarf-wave-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.frost-skater-a {
+  animation: frost-skate-a 16s ease-in-out infinite;
+}
+
+.frost-skater-b {
+  animation: frost-skate-b 19s ease-in-out infinite;
+}
+
+.frost-skater-c {
+  animation: frost-skate-c 15s ease-in-out infinite;
+}
+
+.frost-skater-d {
+  animation: frost-skate-d 17.5s ease-in-out infinite;
+}
+
+.frost-glint {
+  animation: frost-glint-sweep 11s ease-in-out infinite;
+}
+
+.frost-sparkle {
+  animation: frost-twinkle 3s ease-in-out infinite;
+}
+
+.frost-scarf {
+  transform-origin: 11px 17px;
+  animation: frost-scarf-wave 1.8s ease-in-out infinite;
+}
+
+.frost-scarf-r {
+  transform-origin: 20px 17px;
+  animation: frost-scarf-wave-r 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-message-in,
-  .typing-dot {
+  .typing-dot,
+  .frost-skater-a,
+  .frost-skater-b,
+  .frost-skater-c,
+  .frost-skater-d,
+  .frost-glint,
+  .frost-sparkle,
+  .frost-scarf,
+  .frost-scarf-r {
     animation: none;
   }
   body {
     transition: none;
   }
+}
+
+html.reduced-motion {
+  scroll-behavior: auto;
+}
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media print {

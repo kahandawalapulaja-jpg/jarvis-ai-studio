@@ -1,0 +1,172 @@
+{
+  "updatedAt": "2026-12-26T13:25:13.320Z",
+  "timezone": "Asia/Colombo",
+  "scheduleCronUtc": "35 18 * * *",
+  "entries": [
+    {
+      "dateKey": "2026-12-26",
+      "version": "daily-2026-12-26",
+      "generatedAt": "2026-12-26T13:25:13.320Z",
+      "colomboTimestamp": "26 Dec 2026, 06:55 pm (Asia/Colombo)",
+      "scheduleCronUtc": "35 18 * * *",
+      "scheduleLabel": "12:05 AM Asia/Colombo (daily)",
+      "sourceMode": "gemini-generated",
+      "modelUsed": "gemini-3.5-flash-lite",
+      "honestNoticeEn": "Gemini model weights are never retrained. JARVIS AI evolves daily by saving grounded knowledge with verified source links, rotating playable game missions, and shipping tested updates.",
+      "honestNoticeSi": "Gemini AI model weights කිසිදා retrain නොවේ. JARVIS AI දිනපතා දියුණු වන්නේ සත්‍යාපිත මූලාශ්‍ර සබැඳි (source links) සහිත දැනුම, අලුත් game missions සහ පරීක්ෂා කළ code updates හරහාය.",
+      "titleEn": "JARVIS Daily Tech & AI Briefing",
+      "titleSi": "ජාවිස් දෛනික තාක්ෂණ සහ කෘත්‍රිම බුද්ධි වාර්තාව",
+      "summaryEn": "Today's briefing covers recent global developments in artificial intelligence, software engineering updates, and technology insights. Stay updated with cutting-edge innovations curated daily.",
+      "summarySi": "අද දින වාර්තාව කෘත්‍රිම බුද්ධිය, මෘදුකාංග ඉංජිනේරු විද්‍යාව සහ තාක්ෂණික නවෝත්පාදන පිළිබඳ නවතම තොරතුරු ගෙන එයි. දිනපතා යාවත්කාලීන වන තාක්ෂණික දැනුම ලබා ගන්න.",
+      "highlights": [
+        "Recent advances in machine learning optimization and framework performance.",
+        "Updates on software engineering best practices for scalable cloud architectures.",
+        "Global technology trends focusing on developer productivity and secure coding."
+      ],
+      "knowledge": [
+        {
+          "topic": "AI",
+          "titleEn": "Advances in Neural Network Efficiency",
+          "titleSi": "ස්නායු ජාල කාර්යක්ෂමතාවයේ දියුණුව",
+          "summaryEn": "Recent AI research highlights new techniques for optimizing transformer models to run efficiently on edge hardware.",
+          "summarySi": "ප්‍රතිසංස්කරණ ආකෘති දාර යන්ත්‍රෝපකරණ මත කාර්යක්ෂමව ක්‍රියාත්මක කිරීම සඳහා නව ප්‍රශස්තිකරණ ක්‍රමවේද AI පර්යේෂණ මගින් පෙන්වා දෙයි.",
+          "sourceTitle": "MIT Technology Review",
+          "sourceUrl": "https://www.technologyreview.com/"
+        },
+        {
+          "topic": "Dev",
+          "titleEn": "Modern Cloud Native Security Protocols",
+          "titleSi": "නවීන ක්ලවුඩ් ආරක්ෂක ප්‍රොටෝකෝල",
+          "summaryEn": "Software engineering teams are adopting zero-trust architectures to secure distributed microservices.",
+          "summarySi": "මෘදුකාංග ඉංජිනේරු කණ්ඩායම් බෙදා හරින ලද මයික්‍රොසර්විස් ආරක්ෂා කිරීම සඳහා ශුන්‍ය-විශ්වාස වාස්තුවිද්‍යා ක්‍රමවේද අනුගමනය කරමින් සිටී.",
+          "sourceTitle": "InfoQ",
+          "sourceUrl": "https://www.infoq.com/"
+        },
+        {
+          "topic": "Science",
+          "titleEn": "Quantum Computing Algorithm Enhancements",
+          "titleSi": "ක්වොන්ටම් පරිගණක ඇල්ගොරිතම වැඩිදියුණු කිරීම්",
+          "summaryEn": "Scientists have demonstrated improved error correction protocols for stable quantum bit operations.",
+          "summarySi": "ස්ථාවර ක්වන්ටම් බිට් ක්‍රියාකාරිත්වය සඳහා වැඩිදියුණු කළ දෝෂ නිවැරදි කිරීමේ ප්‍රොටෝකෝල විද්‍යාඥයන් විසින් ප්‍රදර්ශනය කර ඇත.",
+          "sourceTitle": "Nature",
+          "sourceUrl": "https://www.nature.com/"
+        }
+      ],
+      "gameDrop": {
+        "featuredGame": "storm",
+        "titleEn": "Storm Blade Arena Showdown",
+        "titleSi": "ස්ටෝම් බ්ලේඩ් ක්‍රීඩාංගණ සටන",
+        "missionEn": "Defeat the arena rival using optimal combo attacks.",
+        "missionSi": "ප්‍රශස්ත කොම්බෝ ප්‍රහාර භාවිතයෙන් ක්‍රීඩාංගණ ප්‍රතිවාදියා පරාජය කරන්න.",
+        "xpBonus": 80,
+        "stormBladeChallenge": {
+          "playerFighter": "KAZE",
+          "rivalFighter": "GIN",
+          "arenaTheme": "Cyber Dojo Matrix",
+          "ruleEn": "Win within two rounds using quick strikes.",
+          "ruleSi": "වේගවත් ප්‍රහාර භාවිතයෙන් වට දෙකක් තුළ ජයග්‍රහණය කරන්න.",
+          "bonusXp": 80
+        },
+        "robotArenaBoss": {
+          "bossName": "OMEGA-CORE-X",
+          "titleEn": "Autonomous Sentinel Unit",
+          "hpMultiplier": 1.2,
+          "aggression": "normal",
+          "rewardEn": "+80 XP bonus badge"
+        },
+        "spaceSector": {
+          "sectorCode": "SL-42",
+          "waveCount": 5,
+          "hazardEn": "Asteroid debris field and solar flare interference",
+          "targetScore": 1500
+        },
+        "racingCircuit": {
+          "trackName": "Neon Valley Circuit",
+          "hazardEn": "Sudden hairpin turns and slick asphalt patches",
+          "targetDistance": 2000,
+          "nitroBonus": 4
+        },
+        "puzzleSeed": {
+          "gridSize": 4,
+          "seed": 42012,
+          "targetMoves": 70
+        },
+        "memoryTheme": {
+          "themeName": "Quantum Circuits",
+          "targetCombo": 4
+        }
+      },
+      "sources": [],
+      "runId": "evo-eda15953"
+    },
+    {
+      "dateKey": "2026-12-24",
+      "version": "daily-2026-12-24",
+      "generatedAt": "2026-12-24T15:53:49.830Z",
+      "colomboTimestamp": "24 Dec 2026, 09:23 pm (Asia/Colombo)",
+      "scheduleCronUtc": "35 18 * * *",
+      "scheduleLabel": "12:05 AM Asia/Colombo (daily)",
+      "sourceMode": "offline-template",
+      "modelUsed": "deterministic-seed",
+      "honestNoticeEn": "Gemini model weights are never retrained. JARVIS AI evolves daily by saving grounded knowledge with verified source links, rotating playable game missions, and shipping tested updates.",
+      "honestNoticeSi": "Gemini AI model weights කිසිදා retrain නොවේ. JARVIS AI දිනපතා දියුණු වන්නේ සත්‍යාපිත මූලාශ්‍ර සබැඳි (source links) සහිත දැනුම, අලුත් game missions සහ පරීක්ෂා කළ code updates හරහාය.",
+      "titleEn": "JARVIS Daily Rotation — 2026-12-24",
+      "titleSi": "JARVIS දෛනික යාවත්කාලීනය — 2026-12-24",
+      "summaryEn": "Daily rotating game missions, bonus XP rewards, and featured challenges across all 6 JARVIS games.",
+      "summarySi": "සියලුම JARVIS ක්‍රීඩා 6 සඳහා දෛනික game missions, bonus XP rewards සහ challenges.",
+      "highlights": [
+        "Storm Blade 3D Daily Duel: GIN vs HAYATE",
+        "Robot Arena Boss: AEGIS-MK9 (high)",
+        "Space Sector SL-11: 6 waves",
+        "Racing Circuit: Neon Ridge Circuit"
+      ],
+      "knowledge": [],
+      "gameDrop": {
+        "featuredGame": "puzzle",
+        "titleEn": "Daily Mission · 2026-12-24",
+        "titleSi": "දෛනික මෙහෙයුම · 2026-12-24",
+        "missionEn": "Complete today's GIN vs HAYATE Storm Blade duel or push your high score in PUZZLE for +130 bonus XP.",
+        "missionSi": "අද GIN vs HAYATE Storm Blade සටන ජයගෙන හෝ PUZZLE ක්‍රීඩා කර +130 bonus XP දිනාගන්න.",
+        "xpBonus": 130,
+        "stormBladeChallenge": {
+          "playerFighter": "GIN",
+          "rivalFighter": "HAYATE",
+          "arenaTheme": "Tempest Shrine Dusk",
+          "ruleEn": "Best-of-3 duel: finish a match as GIN against HAYATE with at least one Substitution teleport (Q).",
+          "ruleSi": "Best-of-3 සටන: GIN ලෙස HAYATE සමඟ Substitution teleport (Q) භාවිතා කර ජයගන්න.",
+          "bonusXp": 130
+        },
+        "robotArenaBoss": {
+          "bossName": "AEGIS-MK9",
+          "titleEn": "Daily Overclocked Rival",
+          "hpMultiplier": 1.3,
+          "aggression": "high",
+          "rewardEn": "+130 XP badge on completion"
+        },
+        "spaceSector": {
+          "sectorCode": "SL-11",
+          "waveCount": 6,
+          "hazardEn": "Cross-drift interceptor swarm",
+          "targetScore": 2200
+        },
+        "racingCircuit": {
+          "trackName": "Neon Ridge Circuit",
+          "hazardEn": "Double barrier weaves",
+          "targetDistance": 1500,
+          "nitroBonus": 4
+        },
+        "puzzleSeed": {
+          "gridSize": 4,
+          "seed": 443287,
+          "targetMoves": 75
+        },
+        "memoryTheme": {
+          "themeName": "Cyber Glyphs",
+          "targetCombo": 4
+        }
+      },
+      "sources": [],
+      "runId": "355610269b76"
+    }
+  ]
+}

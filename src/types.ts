@@ -8,6 +8,8 @@ export type AppRoute =
   | "home"
   | "app"
   | "images"
+  | "games"
+  | "updates"
   | "features"
   | "about"
   | "download"
@@ -59,6 +61,7 @@ export interface ChatMessage {
   };
   modelLabel?: string;
   sources?: GroundingSource[];
+  feedback?: "up" | "down";
   isError?: boolean;
   retryPayload?: {
     prompt: string;
@@ -76,6 +79,7 @@ export interface Conversation {
   title: string;
   mode: ChatMode;
   pinned?: boolean;
+  isTemporary?: boolean;
   messages: ChatMessage[];
   createdAt: number;
   updatedAt: number;
@@ -96,4 +100,5 @@ export interface UserProfile {
   memory: string;
   uiLang: UiLang;
   theme: ThemeMode;
+  reducedMotion?: boolean;
 }

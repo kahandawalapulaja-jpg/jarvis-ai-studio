@@ -459,7 +459,7 @@ export function getFriendlyError(
         return "AI සේවාවේ API Key එක වලංගු නැහැ. Settings > Secrets හෝ environment variables පරීක්ෂා කරන්න.";
       case "quota_hard":
         return kind === "image"
-          ? "රූප සෑදීම (Image Studio) සඳහා Gemini Free Tier සීමාව 0යි — එයට billing සක්‍රීය කළ API Key එකක් අවශ්‍යයි. සාමාන්‍ය Chat, Sinhala/Singlish, Coding, Voice සහ Photo පරීක්ෂා කිරීම නොමිලේම වැඩ කරයි."
+          ? "රූප සෑදීම (Image Studio) සඳහා Gemini Free Tier සීමාව 0යි — එයට billing සක්‍රීය කළ API Key එකක් අවශ්‍යයි. සාමාන්‍ය Chat, Sinhala & English, Coding, Voice සහ Photo පරීක්ෂා කිරීම නොමිලේම වැඩ කරයි."
           : "AI සේවාවේ නොමිලේ භාවිත සීමාව අවසන් වී ඇත. මඳක් පසුව නැවත උත්සාහ කරන්න හෝ billing සක්‍රීය API Key එකක් භාවිත කරන්න.";
       case "rate_limit":
         return "ඉල්ලීම් ගණන වැඩි නිසා තාවකාලිකව නවතා තිබෙනවා. තත්පර කිහිපයකින් නැවත උත්සාහ කරන්න.";
@@ -489,7 +489,7 @@ export function getFriendlyError(
       return "The AI service API key is invalid or unauthorized. Please check Settings > Secrets or server environment variables.";
     case "quota_hard":
       return kind === "image"
-        ? "Image Studio requires a billing-enabled Gemini API key (free-tier quota is 0). Normal Chat, Sinhala/Singlish, Coding, Voice, and Photo reading continue to work free."
+        ? "Image Studio requires a billing-enabled Gemini API key (free-tier quota is 0). Normal Chat, Sinhala & English, Coding, Voice, and Photo reading continue to work free."
         : "The AI service quota has been reached for this plan. Please try again later or configure a billing-enabled API key.";
     case "rate_limit":
       return "Too many requests right now. Please wait a few seconds and try again.";
@@ -1641,22 +1641,40 @@ export function getSvgDimensions(aspectRatio: string): {
   }
 }
 
+const SVG_MOOD_PALETTES: Record<string, string> = {
+  sunset: "Golden amber (#f59e0b), burnt orange (#ea580c), coral pink (#fb7185), deep violet (#3b0764), warm cream highlights (#fef3c7).",
+  neon: "Electric cyan (#22d3ee), vibrant magenta (#e879f9), deep indigo (#1e1b4b), obsidian night (#050816), crisp white rim lights (#f8fafc).",
+  ocean: "Deep navy (#0c4a6e), cerulean (#0284c7), turquoise (#2dd4bf), seafoam mist (#ccfbf1), pale sky (#e0f2fe).",
+  emerald: "Deep pine (#064e3b), rich emerald (#059669), warm sage (#6ee7b7), sunlit moss (#bef264), misty cream (#ecfdf5).",
+  royal: "Midnight blue (#0f172a), royal indigo (#312e81), metallic gold (#fbbf24), warm amber (#f59e0b), ivory highlights (#fffbeb).",
+  pastel: "Soft blush (#fbcfe8), lavender (#ddd6fe), butter yellow (#fef08a), sky mist (#bae6fd), clean warm white (#fffdf9).",
+};
+
 export function buildSvgArtworkPayload(
   prompt: string,
-  aspectRatio: string
+  aspectRatio: string,
+  mood?: string
 ): Record<string, unknown> {
   const { width, height } = getSvgDimensions(aspectRatio);
+  const paletteHint =
+    mood && SVG_MOOD_PALETTES[mood]
+      ? `\n- Color mood palette: ${SVG_MOOD_PALETTES[mood]}`
+      : "";
   return {
     system_instruction: {
       parts: [
         {
-          text: `You are a world-class vector graphic designer and SVG illustrator.
-Create a rich, polished, layered, original SVG artwork that faithfully depicts the user's prompt.
+          text: `You are a world-class editorial vector illustrator and poster artist (Behance / Dribbble featured level).
+Create a breathtaking, museum-grade, layered original SVG artwork that faithfully depicts the user's prompt.
 Strict rules:
 - Output ONLY raw valid SVG markup starting with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"> and ending with </svg>.
 - Do NOT include markdown fences, comments, prose, <script>, <foreignObject>, <iframe>, <image>, event handlers, or external URLs.
-- Use cohesive color palettes, <defs> linear/radial gradients, layered foreground/midground/background silhouettes, subtle lighting glows, and clean balanced shapes so the artwork looks crafted and vivid.
-- Keep the markup concise (roughly 3 KB to 9 KB, around 40-100 SVG elements total) and ALWAYS finish cleanly with </svg>.`,
+- Use rich visual craft:
+  1. Multi-stop <linearGradient> and <radialGradient> skies, atmospheres, and surface shading inside <defs>.
+  2. Soft lighting via <filter id="softGlow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> (or subtle blur shadows) where it elevates sun/moon/neon/lamps.
+  3. Clear depth stacking: distant sky & light source -> atmospheric haze -> midground landmarks/architecture/clouds -> crisp hero focal subject with highlights & rim light -> foreground framing elements & subtle reflections/water ripples -> balanced vignette.
+  4. Cohesive harmonious colors, clean curves (C/Q/S paths), artistic composition, and crisp proportions.${paletteHint}
+- Keep markup clean and complete (roughly 4 KB to 12 KB, around 55-120 SVG elements total) and ALWAYS close cleanly with </svg>.`,
         },
       ],
     },
@@ -1665,13 +1683,13 @@ Strict rules:
         role: "user",
         parts: [
           {
-            text: `Design a complete ${width}x${height} (${aspectRatio}) vector SVG illustration for: ${prompt}`,
+            text: `Design a stunning, complete ${width}x${height} (${aspectRatio}) vector SVG artwork for: ${prompt}`,
           },
         ],
       },
     ],
     generationConfig: {
-      temperature: 0.7,
+      temperature: 0.65,
       maxOutputTokens: 8192,
     },
   };
@@ -1711,18 +1729,29 @@ export function sanitizeSvgArtwork(
     )
     .replace(/url\(\s*['"]?(?!#)[^)'"]*['"]?\s*\)/gi, "none");
 
+  // Escape stray bare ampersands that break XML parsing inside <img>
+  cleaned = cleaned.replace(
+    /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,
+    "&amp;"
+  );
+
   const { width, height } = getSvgDimensions(aspectRatio);
-  if (!/\bxmlns\s*=/.test(cleaned)) {
-    cleaned = cleaned.replace(
-      /<svg\b/i,
-      '<svg xmlns="http://www.w3.org/2000/svg"'
-    );
-  }
-  if (!/\bviewBox\s*=/.test(cleaned)) {
-    cleaned = cleaned.replace(
-      /<svg\b/i,
-      `<svg viewBox="0 0 ${width} ${height}"`
-    );
+  const openTagMatch = cleaned.match(/^<svg\b[^>]*>/i);
+  if (openTagMatch) {
+    let openTag = openTagMatch[0];
+    if (!/\bxmlns\s*=/i.test(openTag)) {
+      openTag = openTag.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    if (!/\bviewBox\s*=/i.test(openTag)) {
+      openTag = openTag.replace(/^<svg\b/i, `<svg viewBox="0 0 ${width} ${height}"`);
+    }
+    if (!/\bwidth\s*=/i.test(openTag)) {
+      openTag = openTag.replace(/^<svg\b/i, `<svg width="${width}"`);
+    }
+    if (!/\bheight\s*=/i.test(openTag)) {
+      openTag = openTag.replace(/^<svg\b/i, `<svg height="${height}"`);
+    }
+    cleaned = openTag + cleaned.slice(openTagMatch[0].length);
   }
 
   if (cleaned.length > 60_000) return null;

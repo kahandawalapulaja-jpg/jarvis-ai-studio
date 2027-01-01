@@ -34,6 +34,14 @@ import type {
   ChatMode,
   GroundingSource,
 } from "./api/_lib/aiReliability.ts";
+import {
+  ensureDailyEvolutionFresh,
+  getNextColomboScheduleIso,
+  readEvolutionHistory,
+  readLatestEvolution,
+  runDailyEvolution,
+} from "./api/_lib/dailyEvolution.ts";
+import { buildPublicSystemStatus } from "./api/system/status.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_NAME = "JARVIS AI";
@@ -136,9 +144,83 @@ async function startServer() {
     res.json(getMetricsSnapshot(config));
   });
 
+  app.get("/api/system/status", (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(buildPublicSystemStatus(req.headers.authorization));
+  });
+
+  app.get("/api/evolution/latest", (_req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
+    res.json({
+      ok: true,
+      latest: readLatestEvolution(),
+      nextScheduledRunUtc: getNextColomboScheduleIso(),
+      scheduleLabel: "12:05 AM Asia/Colombo (daily)",
+      cronUtc: "35 18 * * *",
+    });
+  });
+
+  app.get("/api/evolution/history", (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
+    const parsedLimit = Number.parseInt(String(req.query.limit || "30"), 10);
+    const limit = Number.isFinite(parsedLimit)
+      ? Math.max(1, Math.min(60, parsedLimit))
+      : 30;
+    const history = readEvolutionHistory(limit);
+    res.json({
+      ok: true,
+      ...history,
+      nextScheduledRunUtc: getNextColomboScheduleIso(),
+    });
+  });
+
+  app.all("/api/cron/daily-evolution", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (req.method !== "GET" && req.method !== "POST") {
+      res.status(405).json({ detail: "Method not allowed." });
+      return;
+    }
+    const cronSecret = (process.env.CRON_SECRET || "").trim();
+    if (!cronSecret) {
+      res.status(503).json({
+        detail: "Daily evolution scheduler is not configured yet (missing CRON_SECRET).",
+      });
+      return;
+    }
+    if (!verifyBearerToken(req.headers.authorization, cronSecret)) {
+      res.status(401).json({ detail: "Unauthorized." });
+      return;
+    }
+    const force = req.query.force === "1" || req.query.force === "true";
+    try {
+      const result = await runDailyEvolution({ force, persist: true });
+      res.json({
+        ok: true,
+        skipped: result.skipped,
+        dateKey: result.record.dateKey,
+        sourceMode: result.record.sourceMode,
+        modelUsed: result.record.modelUsed,
+        knowledgeCount: result.record.knowledge.length,
+        sourceCount: result.record.sources.length,
+        featuredGame: result.record.gameDrop.featuredGame,
+        historyCount: result.historyCount,
+        nextScheduledRunUtc: getNextColomboScheduleIso(),
+        record: result.record,
+      });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        detail: err instanceof Error ? err.message : "Daily evolution execution failed.",
+      });
+    }
+  });
+
   const publicRoutes: Array<{ path: string; changefreq: string; priority: string }> = [
     { path: "/", changefreq: "weekly", priority: "1.0" },
+    { path: "/home", changefreq: "weekly", priority: "0.95" },
     { path: "/app", changefreq: "weekly", priority: "0.95" },
+    { path: "/games", changefreq: "daily", priority: "0.9" },
+    { path: "/updates", changefreq: "daily", priority: "0.9" },
     { path: "/images", changefreq: "weekly", priority: "0.85" },
     { path: "/features", changefreq: "monthly", priority: "0.8" },
     { path: "/download", changefreq: "monthly", priority: "0.85" },
@@ -350,10 +432,16 @@ async function startServer() {
     const modeInput =
       typeof body.mode === "string" ? (body.mode as ChatMode) : "chat";
     const mode: ChatMode = VALID_MODES.has(modeInput) ? modeInput : "chat";
+    const depth = body.depth === "deep" ? "deep" : "fast";
+    const depthInstruction =
+      depth === "deep"
+        ? "Reasoning depth: DEEP EXECUTIVE MODE. Think carefully step by step internally before answering. Deliver a thorough, structured, crystal-clear response covering key analysis, practical trade-offs, concrete recommendations, and actionable next steps."
+        : "Reasoning depth: FAST MODE. Be concise, direct, and immediately useful.";
 
     const system = `You are ${APP_NAME}, an independent AI assistant project created by ${CREATOR} in Sri Lanka. If asked who created this project, say ${CREATOR}. Do not claim the creator built or owns Google's or other third-party AI models.
 ${replyLanguageInstruction(effectiveMessage)}
 ${MODE_PROMPTS[mode]}
+${depthInstruction}
 Be truthful, confident, clear, and practical — like a top-tier professional AI assistant. Format responses cleanly using bold headings, short paragraphs, bullet points, tables, or fenced code blocks where helpful. Never output random garbled symbol sequences (like !$#) in prose. Do not invent facts, prices, links, citations, or actions. If unsure, say so. For current facts, use web search only when enabled; otherwise clearly state you cannot verify live information. Keep user-provided memory private and never request passwords or API keys.
 User memory: ${memory}`;
 
@@ -781,10 +869,11 @@ User memory: ${memory}`;
     setRateLimitHeaders(res, imgLimit.limit, imgLimit.remaining);
 
     if (wantSvg) {
+      const rawMood = typeof body.mood === "string" ? body.mood.trim().toLowerCase() : undefined;
       const svgResult = await callGeminiModelsWithFallback({
         models: [config.primaryModel, ...config.fallbackModels],
         apiKey: config.geminiApiKey,
-        buildPayload: () => buildSvgArtworkPayload(prompt, aspectRatio),
+        buildPayload: () => buildSvgArtworkPayload(prompt, aspectRatio, rawMood),
         timeoutMs: config.chatTimeoutMs,
         maxRetries: config.maxRetries,
         requestId,
@@ -824,7 +913,7 @@ User memory: ${memory}`;
         });
         return;
       }
-      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(safeSvg)}`;
+      const dataUrl = `data:image/svg+xml;base64,${Buffer.from(safeSvg, "utf8").toString("base64")}`;
       recordMetric({
         route: "image",
         ok: true,
@@ -988,7 +1077,19 @@ User memory: ${memory}`;
     const indexPath = path.join(distPath, "index.html");
     if (fs.existsSync(distPath) && fs.existsSync(indexPath)) {
       const indexTemplate = fs.readFileSync(indexPath, "utf-8");
-      app.use(express.static(distPath, { index: false }));
+      app.use(
+        "/assets",
+        express.static(path.join(distPath, "assets"), {
+          immutable: true,
+          maxAge: "365d",
+        })
+      );
+      app.use(
+        express.static(distPath, {
+          index: false,
+          maxAge: "1h",
+        })
+      );
       app.use((req: Request, res: Response, next: NextFunction) => {
         if (
           req.method !== "GET" ||
@@ -1034,6 +1135,15 @@ User memory: ${memory}`;
       status: 200,
       detail: `${APP_NAME} v${APP_VERSION} port=${PORT} primary=${cfg.primaryModel} fallbacks=${cfg.fallbackModels.join(",")} secondary=${cfg.secondary.enabled ? cfg.secondary.provider : "off"}`,
     });
+    // Server-side daily auto-update check (complements external cron/GitHub Actions).
+    const initialTimer = setTimeout(() => {
+      void ensureDailyEvolutionFresh();
+    }, 4000);
+    initialTimer.unref?.();
+    const hourlyTimer = setInterval(() => {
+      void ensureDailyEvolutionFresh();
+    }, 60 * 60 * 1000);
+    hourlyTimer.unref?.();
   });
 }
 

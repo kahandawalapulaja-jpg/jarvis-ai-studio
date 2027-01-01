@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Private authenticated user preferences and Storm Blade Local Rank sync record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name.",
+          "maxLength": 50
+        },
+        "memory": {
+          "type": "string",
+          "description": "Optional user assistant instructions.",
+          "maxLength": 1500
+        },
+        "uiLang": {
+          "type": "string",
+          "enum": ["si", "en"],
+          "description": "Interface language."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Interface theme."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Synced Storm Blade XP."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total Storm Blade wins."
+        },
+        "matches": {
+          "type": "integer",
+          "description": "Total Storm Blade matches."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current win streak."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Best win streak."
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest combo count."
+        },
+        "perfectWins": {
+          "type": "integer",
+          "description": "Wins with high HP remaining."
+        },
+        "ultimatesLanded": {
+          "type": "integer",
+          "description": "Total ultimates landed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "memory",
+        "uiLang",
+        "theme",
+        "xp",
+        "wins",
+        "matches",
+        "streak",
+        "bestStreak",
+        "bestCombo",
+        "perfectWins",
+        "ultimatesLanded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyClaimDoc": {
+      "title": "DailyClaimDoc",
+      "description": "Per-day record preventing duplicate XP bonus claims by a player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Asia/Colombo date key YYYY-MM-DD.",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "gameSlug": {
+          "type": "string",
+          "enum": ["storm", "robot", "space", "racing", "puzzle", "memory"],
+          "description": "Daily mission game identifier."
+        },
+        "xpBonus": {
+          "type": "integer",
+          "description": "Bonus XP awarded for completing or claiming the daily drop."
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the claim."
+        }
+      },
+      "required": ["ownerId", "dateKey", "gameSlug", "xpBonus", "claimedAt"]
+    },
+    "EvolutionUpdateDoc": {
+      "title": "EvolutionUpdateDoc",
+      "description": "Public read-only daily evolution snapshot written only by verified admins.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "Asia/Colombo date key YYYY-MM-DD.",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "titleSi": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "summarySi": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "sourceMode": {
+          "type": "string",
+          "enum": ["gemini-grounded", "gemini-generated", "offline-template"]
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 8 short highlight strings."
+        }
+      },
+      "required": [
+        "dateKey",
+        "titleEn",
+        "titleSi",
+        "summaryEn",
+        "summarySi",
+        "sourceMode",
+        "generatedAt",
+        "authorUid",
+        "highlights"
+      ]
+    },
+    "AdminRecordDoc": {
+      "title": "AdminRecordDoc",
+      "description": "Server-managed admin registry. Ordinary users cannot read or write.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": ["uid", "active"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private user preferences and Storm Blade Rank cloud sync."
+    },
+    "/users/{userId}/dailyClaims/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyClaimDoc" },
+      "description": "Daily mission XP claim records scoped to the owning user."
+    },
+    "/evolutionUpdates/{dateKey}": {
+      "schema": { "$ref": "#/entities/EvolutionUpdateDoc" },
+      "description": "Public read-only daily evolution summaries. Writes restricted strictly to verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecordDoc" },
+      "description": "Private admin allowlist managed out-of-band in the Firebase console."
+    }
+  }
+}

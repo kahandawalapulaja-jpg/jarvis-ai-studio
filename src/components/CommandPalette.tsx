@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CalendarClock,
   Command,
+  Download,
+  Gamepad2,
   Globe,
   Image as ImageIcon,
+  Info,
   MessageSquare,
   Moon,
   Plus,
@@ -25,7 +29,7 @@ interface PaletteItem {
   group: string;
   label: string;
   subtitle?: string;
-  icon: "new" | "mode" | "chat" | "theme" | "lang" | "nav" | "images" | "settings";
+  icon: "new" | "mode" | "chat" | "theme" | "lang" | "nav" | "images" | "games" | "updates" | "download" | "about" | "settings";
   action: () => void;
 }
 
@@ -101,11 +105,44 @@ export function CommandPalette({
         action: onToggleLang,
       },
       {
+        id: "nav-games",
+        group: isSi ? "පිටු" : "Navigate",
+        label: isSi ? "JARVIS Games & Storm Blade 3D" : "JARVIS Games (6 Games)",
+        subtitle: isSi ? "3D Fighters 9 · Local Rank" : "Storm Blade 3D · 9 Fighters",
+        icon: "games",
+        action: () => onNavigate("games"),
+      },
+      {
+        id: "nav-updates",
+        group: isSi ? "පිටු" : "Navigate",
+        label: isSi ? "දෛනික Evolution & Updates" : "Daily Evolution & Updates",
+        subtitle: "12:05 AM Asia/Colombo",
+        icon: "updates",
+        action: () => onNavigate("updates"),
+      },
+      {
         id: "nav-images",
         group: isSi ? "පිටු" : "Navigate",
-        label: isSi ? "Image Generator Studio" : "Open Image Generator",
+        label: isSi ? "Image Generator Studio" : "Open Image Studio",
+        subtitle: isSi ? "Free Vector Art & PNG" : "Free Vector Art & 2× PNG",
         icon: "images",
         action: () => onNavigate("images"),
+      },
+      {
+        id: "nav-download",
+        group: isSi ? "පිටු" : "Navigate",
+        label: isSi ? "App එක Install කරන්න" : "Install App (PWA)",
+        subtitle: "Android · Windows · iPhone",
+        icon: "download",
+        action: () => onNavigate("download"),
+      },
+      {
+        id: "nav-about",
+        group: isSi ? "පිටු" : "Navigate",
+        label: isSi ? "JARVIS AI ගැන" : "About JARVIS AI",
+        subtitle: "Pulaja Kahandawala · Sri Lanka",
+        icon: "about",
+        action: () => onNavigate("about"),
       },
       {
         id: "nav-settings",
@@ -182,6 +219,14 @@ export function CommandPalette({
         return <Globe className="h-4 w-4" />;
       case "images":
         return <ImageIcon className="h-4 w-4" />;
+      case "games":
+        return <Gamepad2 className="h-4 w-4 text-cyan-500" />;
+      case "updates":
+        return <CalendarClock className="h-4 w-4 text-sky-500" />;
+      case "download":
+        return <Download className="h-4 w-4" />;
+      case "about":
+        return <Info className="h-4 w-4" />;
       case "settings":
         return <Settings className="h-4 w-4" />;
       case "mode":

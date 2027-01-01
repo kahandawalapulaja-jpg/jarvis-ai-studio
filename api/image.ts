@@ -128,10 +128,11 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
   }
 
   if (wantSvg) {
+    const rawMood = typeof rawBody.mood === "string" ? rawBody.mood.trim().toLowerCase() : undefined;
     const svgResult = await callGeminiModelsWithFallback({
       models: [config.primaryModel, ...config.fallbackModels],
       apiKey: config.geminiApiKey,
-      buildPayload: () => buildSvgArtworkPayload(prompt, aspectRatio),
+      buildPayload: () => buildSvgArtworkPayload(prompt, aspectRatio, rawMood),
       timeoutMs: config.chatTimeoutMs,
       maxRetries: config.maxRetries,
       requestId,
@@ -171,7 +172,7 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
       });
       return;
     }
-    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(safeSvg)}`;
+    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(safeSvg, "utf8").toString("base64")}`;
     recordMetric({
       route: "image",
       ok: true,

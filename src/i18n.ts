@@ -60,52 +60,52 @@ export interface StarterPrompt {
 export const STARTER_PROMPTS: Record<UiLang, StarterPrompt[]> = {
   si: [
     {
-      title: "පාඩමක් සරලව",
-      prompt: "Photosynthesis ක්‍රියාවලිය O/L ශිෂ්‍යයෙක්ට තේරෙන විදිහට සරලව කියලා දෙන්න.",
-      mode: "study",
-      kind: "chat",
-    },
-    {
-      title: "Coding ආරම්භය",
-      prompt: "Python වලින් සරල To-Do List app එකක් පියවරෙන් පියවර හදන විදිහ පෙන්වන්න.",
-      mode: "coding",
-      kind: "chat",
-    },
-    {
-      title: "ව්‍යාපෘති අදහස්",
-      prompt: "ශ්‍රී ලංකාවේ තරුණ ව්‍යවසායකයෙකුට අඩු වියදමකින් පටන් ගන්න පුළුවන් online ව්‍යාපාර අදහස් 5ක් දෙන්න.",
+      title: "උපායමාර්ගික සැලසුම",
+      prompt: "ශ්‍රී ලංකාවේ ඩිජිටල් ආර්ථිකය වර්ධනය කිරීමට AI තාක්ෂණය යොදාගත හැකි ප්‍රායෝගික යෝජනා 5ක් ඉහළ නිලධාරීන් සඳහා කෙටියෙන් සකසන්න.",
       mode: "ideas",
       kind: "chat",
     },
     {
-      title: "AI රූපයක්",
-      prompt: "Golden hour sunrise over Nine Arch Bridge in Ella, Sri Lanka, misty hills, editorial travel photography",
+      title: "නිල ලිපි සහ වාර්තා",
+      prompt: "නව AI ව්‍යාපෘතියක් ඉහළ කළමනාකාරිත්වයට හඳුන්වා දෙන වෘත්තීයමය සිංහල ලිපියක් කෙටුම්පත් කරන්න.",
+      mode: "writing",
+      kind: "chat",
+    },
+    {
+      title: "Coding සහ තාක්ෂණය",
+      prompt: "Python වලින් ස්වයංක්‍රීය දත්ත විශ්ලේෂණ සහ වාර්තා සෑදීමේ ආකාරය පැහැදිලි උදාහරණයක් සමඟ පෙන්වන්න.",
+      mode: "coding",
+      kind: "chat",
+    },
+    {
+      title: "නිර්මාණාත්මක Vector Art",
+      prompt: "Modern minimalist Sri Lankan lotus emblem on dark obsidian glass, clean geometric vector logo",
       mode: "chat",
       kind: "image",
     },
   ],
   en: [
     {
-      title: "Learn a topic",
-      prompt: "Explain how photosynthesis works in simple steps suitable for a high school student.",
-      mode: "study",
-      kind: "chat",
-    },
-    {
-      title: "Build with code",
-      prompt: "Show me step by step how to build a simple To-Do list CLI app in Python.",
-      mode: "coding",
-      kind: "chat",
-    },
-    {
-      title: "Business ideas",
-      prompt: "Suggest 5 practical low-budget online business ideas tailored for creators in Sri Lanka.",
+      title: "Executive Briefing",
+      prompt: "Draft a concise 5-point strategic brief on how bilingual AI assistants can accelerate digital transformation across Sri Lanka.",
       mode: "ideas",
       kind: "chat",
     },
     {
-      title: "Create an image",
-      prompt: "Golden hour sunrise over Nine Arch Bridge in Ella, Sri Lanka, misty hills, editorial travel photography",
+      title: "Official Communication",
+      prompt: "Write a polished executive email introducing our new AI workspace to senior leadership and requesting a live pilot review.",
+      mode: "writing",
+      kind: "chat",
+    },
+    {
+      title: "Technical Architecture",
+      prompt: "Show a clean Python example for automating structured report generation with clear error handling.",
+      mode: "coding",
+      kind: "chat",
+    },
+    {
+      title: "Vector Brand Artwork",
+      prompt: "Modern minimalist Sri Lankan lotus emblem on dark obsidian glass, clean geometric vector logo",
       mode: "chat",
       kind: "image",
     },
@@ -116,18 +116,10 @@ export const LANGUAGE_SAMPLES = [
   {
     id: "si",
     label: "සිංහල",
-    modeNote: "Native Sinhala script",
+    modeNote: "Native Sinhala responses",
     userPrompt: "සිංහල අලුත් අවුරුද්දේ වැදගත්කම කෙටියෙන් කියන්න.",
     assistantReply:
       "සිංහල හා දෙමළ අලුත් අවුරුද්ද යනු සූර්යයා මීන රාශියෙන් මේෂ රාශියට සංක්‍රමණය වීම සමරන ජාතික උත්සවයයි. එය පවුල් සබඳතා ශක්තිමත් කිරීමට, නව බලාපොරොත්තු ඇති කර ගැනීමට සහ කෘෂිකාර්මික සම්ප්‍රදායන්ට ගරු කිරීමට වැදගත් වේ.",
-  },
-  {
-    id: "singlish",
-    label: "Singlish",
-    modeNote: "Latin letters, Sinhala reply",
-    userPrompt: "mata python igena ganna hoda plan ekak hadanna puluwanda?",
-    assistantReply:
-      "ඇත්තටම පුළුවන්! සති 4ක සරල සැලැස්මක් මෙහෙමයි:\n\n1. පළමු සතිය — Variables, Data Types සහ Conditions.\n2. දෙවන සතිය — Loops සහ Functions.\n3. තුන්වන සතිය — Lists, Dictionaries සහ Files.\n4. හතරවන සතිය — කුඩා ප්‍රායෝගික ව්‍යාපෘතියක් (Calculator හෝ Quiz app එකක්).",
   },
   {
     id: "en",
@@ -143,19 +135,23 @@ export const FAQ_ITEMS: Record<UiLang, Array<{ q: string; a: string }>> = {
   si: [
     {
       q: "JARVIS AI නොමිලේ භාවිත කරන්න පුළුවන්ද?",
-      a: "ඔව්. කිසිම account එකක් හෝ password එකක් නැතිව ඕනෑම කෙනෙකුට සාමාන්‍ය Chat, Sinhala/Singlish, Coding, Voice සහ Photo පරීක්ෂාව භාවිත කරන්න පුළුවන්. සාධාරණ භාවිතය සඳහා chat වලට විනාඩියකට 12ක් (දිනකට 150ක්) සහ රූප සෑදීමට දිනකට 5ක් ලෙස සීමාවන් තිබේ.",
+      a: "ඔව්. Google හෝ Email ගිණුමකින් පිවිසීමෙන් පසු සිංහල සහ English වලින් Chat, Coding, Voice, Photo පරීක්ෂාව සහ Free Vector Art භාවිත කරන්න පුළුවන්.",
     },
     {
-      q: "Singlish වලින් ලිව්වොත් සිංහලෙන් පිළිතුරු ලැබෙනවද?",
-      a: "ඔව්. JARVIS AI ඔයාගේ පණිවිඩය සිංහල, Singlish හෝ English කියලා හඳුනාගෙන ස්වාභාවික ශ්‍රී ලාංකික සිංහලෙන් (හෝ English වලින්) පිළිතුරු දෙයි.",
+      q: "English අකුරු වලින් සිංහල ටයිප් කළොත් තේරෙනවද?",
+      a: "ඔව්. ඔබ 'oyata kohomada?' හෝ 'mata udawwak karanna' වගේ English අකුරු වලින් සිංහල ලිව්වත් JARVIS ස්වයංක්‍රීයව තේරුම් අරන් ස්වාභාවික සිංහලෙන් පිළිතුරු දෙයි.",
     },
     {
-      q: "මගේ chat history එක සුරැකෙන්නේ කොහෙද?",
-      a: "ඔයාගේ නම, මතකය (memory) සහ සියලුම කතාබහ සුරැකෙන්නේ ඔයාගේ browser එකේ local storage එකේ පමණයි. ඒවා server database එකක තැන්පත් වන්නේ නැහැ. Settings පිටුවෙන් JSON backup ලෙස export/import කරගන්නත් පුළුවන්.",
+      q: "Android දුරකථනයට හෝ Windows පරිගණකයට Install කරන්න පුළුවන්ද?",
+      a: "ඔව්. JARVIS AI සම්පූර්ණ PWA (Progressive Web App) එකක් නිසා Chrome හෝ Edge වලින් Install බොත්තම ඔබලා Home Screen එකට හෝ Start Menu එකට වෙනම App එකක් විදිහට Install කරගන්න පුළුවන්. iPhone/iPad වල Safari Share → Add to Home Screen භාවිත කරන්න.",
     },
     {
-      q: "Web Search සහ රූප සෑදීම වැඩ කරන්නේ කොහොමද?",
-      a: "Chat එකේ Web Search toggle එක on කළ විට Google Search grounding මගින් අලුත් තොරතුරු සහ මූලාශ්‍ර සබැඳි සමඟ පිළිතුරු ලබා ගත හැක (API plan එකේ quota තිබේ නම්). Image Studio එකෙන් රූප සෑදීමට billing සක්‍රීය Gemini API key එකක් අවශ්‍ය වේ.",
+      q: "මගේ chat history සහ memory සුරැකෙන්නේ කොහෙද?",
+      a: "ඔබේ කතාබහ ඔබේම browser එකේ ආරක්ෂිතව සුරැකෙන අතර, ඔබේ මතකය (memory) සහ ක්‍රීඩා දත්ත ඔබේම පුද්ගලික ගිණුම හරහා Cloud Sync වේ. Settings පිටුවෙන් JSON backup ලෙස export/import කරගන්නත් පුළුවන්.",
+    },
+    {
+      q: "JARVIS Games සහ Storm Blade 3D එක කොහොමද වැඩ කරන්නේ?",
+      a: "JARVIS Games හි original ක්‍රීඩා 6ක් තියෙනවා — විශේෂයෙන් Storm Blade: 3D Arena එකේ 100% original 3D fighters 9 දෙනෙක් (KAZE, GIN, KOHAKU, AETHER, HAYATE, HANA, KURO, ENMA, MIZU) සමඟ Best-of-3 සටන්, Substitution සහ Rank/XP තියෙනවා.",
     },
     {
       q: "JARVIS AI නිර්මාණය කළේ කවුද?",
@@ -165,19 +161,23 @@ export const FAQ_ITEMS: Record<UiLang, Array<{ q: string; a: string }>> = {
   en: [
     {
       q: "Is JARVIS AI free to use?",
-      a: "Yes. Visitors can start chatting immediately with no account or password required. Fair-use limits apply per IP: 12 chat requests per minute (150/day) and 5 image requests per day.",
+      a: "Yes. Sign in with Google or email to access bilingual chat, coding help, voice tools, photo analysis, and Vector Art Studio. Fair-use limits apply to keep the service fast for everyone.",
     },
     {
-      q: "How does Singlish support work?",
-      a: "Write Sinhala using regular English letters (like 'mata coding igena ganna ona'). JARVIS automatically detects Singlish and replies in natural Sri Lankan Sinhala script.",
+      q: "Does JARVIS understand Romanized Sinhala typed with English letters?",
+      a: "Yes. Even though the interface keeps only Sinhala and English options, JARVIS automatically understands Romanized Sinhala phrases like 'oyata kohomada?' or 'mata udawwak karanna' and replies naturally.",
     },
     {
-      q: "Where is my chat history stored?",
-      a: "Your name, optional memory notes, and all conversations stay strictly in your own browser's local storage. They are not saved in a shared server database.",
+      q: "Can I install JARVIS AI on Android, Windows, or iPhone?",
+      a: "Yes. JARVIS AI is an installable Progressive Web App (PWA). On Android and Windows (Chrome or Edge), click Install to launch it as a standalone app. On iPhone or iPad, tap Share → Add to Home Screen in Safari.",
     },
     {
-      q: "Can JARVIS AI search the live web and create images?",
-      a: "Yes. Toggle Web Search inside the chat composer to ground answers with clickable source links, or switch to Image Studio to create downloadable images from text prompts.",
+      q: "Where is my chat history and memory stored?",
+      a: "Conversations stay privately on your device, while your personal memory and game progress securely sync to your own verified account. You can export or import JSON backups anytime from Settings.",
+    },
+    {
+      q: "What games are included in JARVIS Games?",
+      a: "JARVIS Games features 6 original browser games, headlined by Storm Blade: 3D Arena with 9 original cel-shaded 3D fighters, Best-of-3 battles, Substitution teleports, and Local Rank/XP stored privately on your device.",
     },
     {
       q: "Who built JARVIS AI?",

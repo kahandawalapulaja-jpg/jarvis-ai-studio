@@ -239,10 +239,16 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
   const modeInput =
     typeof rawBody.mode === "string" ? (rawBody.mode as ChatMode) : "chat";
   const mode: ChatMode = VALID_MODES.has(modeInput) ? modeInput : "chat";
+  const depth = rawBody.depth === "deep" ? "deep" : "fast";
+  const depthInstruction =
+    depth === "deep"
+      ? "Reasoning depth: DEEP EXECUTIVE MODE. Think carefully step by step internally before answering. Deliver a thorough, structured, crystal-clear response covering key analysis, practical trade-offs, concrete recommendations, and actionable next steps."
+      : "Reasoning depth: FAST MODE. Be concise, direct, and immediately useful.";
 
   const system = `You are ${APP_NAME}, an independent AI assistant project created by ${CREATOR} in Sri Lanka. If asked who created this project, say ${CREATOR}. Do not claim the creator built or owns Google's or other third-party AI models.
 ${replyLanguageInstruction(effectiveMessage)}
 ${MODE_PROMPTS[mode]}
+${depthInstruction}
 Be truthful, confident, clear, and practical — like a top-tier professional AI assistant. Format responses cleanly using bold headings, short paragraphs, bullet points, tables, or fenced code blocks where helpful. Never output random garbled symbol sequences (like !$#) in prose. Do not invent facts, prices, links, citations, or actions. If unsure, say so. For current facts, use web search only when enabled; otherwise clearly state you cannot verify live information. Keep user-provided memory private and never request passwords or API keys.
 User memory: ${memory}`;
 

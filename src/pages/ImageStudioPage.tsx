@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
+  Check,
+  Copy,
   Download,
   Image as ImageIcon,
   Layers,
+  Maximize2,
   RefreshCw,
+  Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import type {
   ImageAspectRatio,
@@ -13,6 +18,10 @@ import type {
   ImageStyle,
   UiLang,
 } from "../types.ts";
+import {
+  SvgArtworkPreview,
+  decodeSvgDataUrl,
+} from "../components/SvgArtworkPreview.tsx";
 import {
   createId,
   loadImageHistory,
@@ -23,14 +32,30 @@ interface ImageStudioPageProps {
   uiLang: UiLang;
 }
 
-const ASPECT_RATIOS: ImageAspectRatio[] = ["1:1", "16:9", "4:3", "9:16"];
+type ColorMood = "sunset" | "neon" | "ocean" | "emerald" | "royal" | "pastel";
+
+const ASPECT_RATIOS: ImageAspectRatio[] = ["16:9", "1:1", "4:3", "9:16"];
 
 const DIMENSIONS: Record<ImageAspectRatio, { w: number; h: number }> = {
-  "1:1": { w: 1024, h: 1024 },
-  "16:9": { w: 1280, h: 720 },
-  "4:3": { w: 1024, h: 768 },
-  "9:16": { w: 720, h: 1280 },
+  "1:1": { w: 2048, h: 2048 },
+  "16:9": { w: 2560, h: 1440 },
+  "4:3": { w: 2048, h: 1536 },
+  "9:16": { w: 1440, h: 2560 },
 };
+
+const MOODS: Array<{
+  id: ColorMood;
+  labelSi: string;
+  labelEn: string;
+  swatch: string;
+}> = [
+  { id: "sunset", labelSi: "හිරු බැසීම", labelEn: "Sunset", swatch: "from-amber-400 via-orange-500 to-purple-800" },
+  { id: "neon", labelSi: "Neon", labelEn: "Neon", swatch: "from-cyan-400 via-fuchsia-500 to-indigo-900" },
+  { id: "ocean", labelSi: "මුහුද", labelEn: "Ocean", swatch: "from-sky-300 via-cyan-500 to-blue-900" },
+  { id: "emerald", labelSi: "හරිත", labelEn: "Emerald", swatch: "from-lime-300 via-emerald-500 to-teal-900" },
+  { id: "royal", labelSi: "රන්වන්", labelEn: "Royal", swatch: "from-amber-300 via-indigo-700 to-slate-950" },
+  { id: "pastel", labelSi: "මෘදු", labelEn: "Pastel", swatch: "from-pink-200 via-purple-200 to-sky-200" },
+];
 
 const STYLES: Array<{
   id: ImageStyle;
@@ -42,37 +67,95 @@ const STYLES: Array<{
     id: "illustration",
     labelSi: "චිත්‍ර",
     labelEn: "Illustration",
-    suffix: "clean modern vector illustration, rich cohesive color palette, layered depth",
+    suffix: "editorial flat-shaded vector poster, rich layered atmosphere, dramatic lighting and rim highlights",
   },
   {
     id: "minimalist",
-    labelSi: "සරල",
+    labelSi: "සරල Logo",
     labelEn: "Minimalist",
-    suffix: "minimalist geometric poster composition, generous negative space, crisp shapes",
+    suffix: "iconic minimalist geometric vector design, balanced symmetry, crisp negative space, modern brand craft",
   },
   {
     id: "isometric",
     labelSi: "Isometric",
     labelEn: "Isometric",
-    suffix: "clean isometric architectural vector scene, soft highlights, balanced geometry",
+    suffix: "detailed isometric architectural vector scene, clean angled surfaces, soft contact shadows, subtle highlights",
   },
   {
     id: "photorealistic",
-    labelSi: "ඡායාරූප",
-    labelEn: "Photorealistic",
-    suffix: "photorealistic lighting, crisp natural detail, DSLR camera aesthetic",
+    labelSi: "Cinematic",
+    labelEn: "Cinematic",
+    suffix: "cinematic layered landscape artwork, volumetric light rays, soft atmospheric mist, detailed foreground silhouettes",
   },
   {
     id: "editorial",
-    labelSi: "Editorial",
-    labelEn: "Editorial",
-    suffix: "editorial magazine composition, atmospheric shadows, refined palette",
+    labelSi: "Poster Art",
+    labelEn: "Poster Art",
+    suffix: "award-winning travel poster composition, bold color blocking, curved horizons, dramatic focal silhouette",
   },
   {
     id: "watercolor",
     labelSi: "දියසායම්",
-    labelEn: "Watercolor",
-    suffix: "soft watercolor-inspired tones and organic layered shapes",
+    labelEn: "Dreamy",
+    suffix: "soft translucent layered shapes, gentle pastel glows, organic flowing forms, dreamy atmosphere",
+  },
+];
+
+const INSPIRATIONS: Array<{
+  titleSi: string;
+  titleEn: string;
+  prompt: string;
+  style: ImageStyle;
+  mood: ColorMood;
+  ratio: ImageAspectRatio;
+}> = [
+  {
+    titleSi: "සීගිරිය හිරු උදාව",
+    titleEn: "Sigiriya Sunrise",
+    prompt: "Golden sunrise rising behind Sigiriya rock fortress in Sri Lanka with mist, calm lotus lake reflections, and palm silhouettes",
+    style: "editorial",
+    mood: "sunset",
+    ratio: "16:9",
+  },
+  {
+    titleSi: "අනාගත කොළඹ",
+    titleEn: "Futuristic Colombo",
+    prompt: "Futuristic Colombo city skyline at night with Lotus Tower glowing, flying lights, harbor water reflections, and crescent moon",
+    style: "illustration",
+    mood: "neon",
+    ratio: "16:9",
+  },
+  {
+    titleSi: "ආරුක්කු නවය පාලම",
+    titleEn: "Nine Arch Bridge",
+    prompt: "Blue train crossing Ella Nine Arch Bridge surrounded by misty emerald tea plantations and pine hills in morning light",
+    style: "photorealistic",
+    mood: "emerald",
+    ratio: "16:9",
+  },
+  {
+    titleSi: "JARVIS AI Robot",
+    titleEn: "Friendly AI Robot",
+    prompt: "Sleek cute futuristic AI assistant robot portrait with glowing cyan visor eyes, floating holographic rings, dark studio backdrop",
+    style: "illustration",
+    mood: "royal",
+    ratio: "1:1",
+  },
+  {
+    titleSi: "Tech Brand Emblem",
+    titleEn: "Minimal Logo",
+    prompt: "Modern geometric shield emblem logo with glowing prism core representing intelligence and Sri Lankan pride on clean dark canvas",
+    style: "minimalist",
+    mood: "ocean",
+    ratio: "1:1",
+  },
+  {
+    titleSi: "අභ්‍යවකාශ ගවේෂකයා",
+    titleEn: "Space Explorer",
+    prompt: "Lone astronaut standing on a glowing crystal ridge overlooking a giant ringed planet, nebula clouds, and shimmering starfield",
+    style: "editorial",
+    mood: "neon",
+    ratio: "9:16",
   },
 ];
 
@@ -91,10 +174,14 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
   const [format, setFormat] = useState<"svg" | "raster">("svg");
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("16:9");
-  const [style, setStyle] = useState<ImageStyle>("illustration");
+  const [style, setStyle] = useState<ImageStyle>("editorial");
+  const [mood, setMood] = useState<ColorMood>("sunset");
+  const [backdrop, setBackdrop] = useState<"dark" | "light">("dark");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [errorCode, setErrorCode] = useState("");
+  const [copiedSvg, setCopiedSvg] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [activeImage, setActiveImage] = useState<ImageHistoryItem | null>(null);
   const [gallery, setGallery] = useState<ImageHistoryItem[]>(() =>
     loadImageHistory()
@@ -108,7 +195,8 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
     rawPrompt = prompt,
     targetRatio = aspectRatio,
     targetStyle = style,
-    targetFormat: "svg" | "raster" = format
+    targetFormat: "svg" | "raster" = format,
+    targetMood: ColorMood = mood
   ) => {
     const clean = rawPrompt.trim();
     if (clean.length < 3 || isLoading) return;
@@ -128,6 +216,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
           prompt: fullPrompt,
           aspect_ratio: targetRatio,
           format: targetFormat,
+          mood: targetMood,
           lang: uiLang,
         }),
       });
@@ -172,11 +261,32 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
     }
   };
 
+  const applyInspiration = (preset: (typeof INSPIRATIONS)[number]) => {
+    setPrompt(preset.prompt);
+    setStyle(preset.style);
+    setMood(preset.mood);
+    setAspectRatio(preset.ratio);
+    setFormat("svg");
+    void generate(preset.prompt, preset.ratio, preset.style, "svg", preset.mood);
+  };
+
   const downloadAsSvg = (item: ImageHistoryItem) => {
     const a = document.createElement("a");
     a.href = item.image;
     a.download = `${slugifyPrompt(item.prompt)}.svg`;
     a.click();
+  };
+
+  const copySvgCode = async (item: ImageHistoryItem) => {
+    const rawSvg = decodeSvgDataUrl(item.image);
+    if (!rawSvg) return;
+    try {
+      await navigator.clipboard.writeText(rawSvg);
+      setCopiedSvg(true);
+      window.setTimeout(() => setCopiedSvg(false), 1800);
+    } catch {
+      setCopiedSvg(false);
+    }
   };
 
   const downloadAsPng = (item: ImageHistoryItem) => {
@@ -196,13 +306,13 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = "#070b14";
+      ctx.fillStyle = backdrop === "dark" ? "#070b14" : "#ffffff";
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
       const pngUrl = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = pngUrl;
-      a.download = `${slugifyPrompt(item.prompt)}.png`;
+      a.download = `${slugifyPrompt(item.prompt)}-2x.png`;
       a.click();
     };
     img.src = item.image;
@@ -217,16 +327,52 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
     item.format === "svg" || item.image.startsWith("data:image/svg+xml");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
-          AI Image Studio
-        </h1>
-        <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
-          {isSi
-            ? "නොමිලේම Vector SVG චිත්‍ර (PNG හෝ SVG ලෙස බාගත කළ හැක) සාදන්න. Billing සක්‍රීය Gemini API Key එකක් තියෙනවා නම් AI Photo mode එකත් භාවිත කළ හැක."
-            : "Create crisp vector illustrations free right now (downloadable as PNG or SVG). Switch to AI Photo mode when a billing-enabled Gemini image key is configured."}
-        </p>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+            {isSi ? "JARVIS Art & Image Studio" : "JARVIS Art & Image Studio"}
+          </h1>
+          <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
+            {isSi
+              ? "නොමිලේම ලස්සන, layered Vector Posters, Logos සහ Illustrations හදලා 2× High-Res PNG හෝ SVG ලෙස බාගත කරගන්න."
+              : "Create layered vector posters, logos, and illustrations free right now — export as 2× high-res PNG or SVG."}
+          </p>
+        </div>
+      </div>
+
+      {/* One-Click Inspiration Presets */}
+      <div className="mt-6">
+        <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <Sparkles className="h-3.5 w-3.5 text-sky-500" />
+          <span>
+            {isSi ? "එක Click එකකින් try කරන්න:" : "Try a featured prompt in one click:"}
+          </span>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+          {INSPIRATIONS.map((preset) => {
+            const moodInfo = MOODS.find((m) => m.id === preset.mood)!;
+            return (
+              <button
+                key={preset.titleEn}
+                type="button"
+                disabled={isLoading}
+                onClick={() => applyInspiration(preset)}
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all hover:border-sky-400 hover:shadow-md disabled:opacity-50 dark:border-slate-800 dark:bg-[#0d1322] dark:hover:border-sky-500/60"
+              >
+                <div className={`h-2 w-full bg-gradient-to-r ${moodInfo.swatch}`} />
+                <div className="px-3 py-2.5">
+                  <div className="truncate text-xs font-semibold text-slate-900 group-hover:text-sky-600 dark:text-slate-100 dark:group-hover:text-sky-400">
+                    {isSi ? preset.titleSi : preset.titleEn}
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                    {preset.ratio} · {preset.style}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
@@ -249,7 +395,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>{isSi ? "Free Vector Art" : "Free Vector Art"}</span>
+                <span>Free Vector Art</span>
               </button>
               <button
                 type="button"
@@ -265,7 +411,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                 }`}
               >
                 <ImageIcon className="h-3.5 w-3.5" />
-                <span>{isSi ? "AI Photo (Paid)" : "AI Photo (Paid)"}</span>
+                <span>AI Photo (Paid)</span>
               </button>
             </div>
 
@@ -273,7 +419,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               htmlFor="image-prompt"
               className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              {isSi ? "රූප විස්තරය" : "Image prompt"}
+              {isSi ? "රූප විස්තරය" : "Describe your artwork"}
             </label>
             <textarea
               id="image-prompt"
@@ -283,11 +429,41 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={
                 isSi
-                  ? "උදා: Sunrise over Sigiriya rock fortress with golden clouds and palm trees..."
-                  : "e.g., Sunrise over Sigiriya rock fortress with golden clouds and palm trees..."
+                  ? "උදා: Golden sunrise over Sigiriya rock fortress with lotus lake reflections..."
+                  : "e.g., Golden sunrise over Sigiriya rock fortress with lotus lake reflections..."
               }
               className="mt-2 w-full resize-none rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-[#070b14] dark:text-white dark:placeholder-slate-500"
             />
+
+            {/* Color Mood Swatches */}
+            {format === "svg" && (
+              <div className="mt-5">
+                <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {isSi ? "වර්ණ තේමාව (Color Mood)" : "Color mood"}
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {MOODS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setMood(m.id)}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        mood === m.id
+                          ? "border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-400/15 dark:text-sky-200"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#070b14] dark:text-slate-400 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <span
+                        className={`h-3.5 w-3.5 shrink-0 rounded-full bg-gradient-to-br ${m.swatch}`}
+                      />
+                      <span className="truncate">
+                        {isSi ? m.labelSi : m.labelEn}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-5">
               <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -348,10 +524,10 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                 {isLoading
                   ? isSi
                     ? "නිර්මාණය කරමින්..."
-                    : "Generating..."
+                    : "Creating artwork..."
                   : format === "svg"
                     ? isSi
-                      ? "Free Vector රූපය සාදන්න"
+                      ? "ලස්සන Vector Art සාදන්න"
                       : "Generate Free Vector Art"
                     : isSi
                       ? "AI Photo සාදන්න"
@@ -373,7 +549,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                     type="button"
                     onClick={() => {
                       setFormat("svg");
-                      void generate(prompt, aspectRatio, style, "svg");
+                      void generate(prompt, aspectRatio, style, "svg", mood);
                     }}
                     className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
                   >
@@ -392,7 +568,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
 
         {/* Output Preview */}
         <div className="lg:col-span-7">
-          <div className="flex min-h-[400px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
+          <div className="flex min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0d1322]">
             {isLoading ? (
               <div className="text-center">
                 <div className="inline-flex gap-1.5">
@@ -400,27 +576,58 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                   <span className="typing-dot h-2.5 w-2.5 rounded-full bg-sky-500" />
                   <span className="typing-dot h-2.5 w-2.5 rounded-full bg-sky-500" />
                 </div>
-                <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
+                <p className="mt-4 text-sm font-medium text-slate-700 dark:text-slate-300">
                   {isSi
-                    ? "ඔයාගේ රූපය නිර්මාණය වෙමින් පවතී..."
-                    : "Creating your artwork..."}
+                    ? "JARVIS ඔයාගේ රූපය නිර්මාණය කරමින්..."
+                    : "Crafting your artwork..."}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {isSi ? "තත්පර 6-12ක් ගත විය හැක." : "Usually takes 6–12 seconds."}
                 </p>
               </div>
             ) : activeImage ? (
               <div className="w-full">
-                <img
-                  src={activeImage.image}
-                  alt={activeImage.prompt}
-                  className="max-h-[480px] w-full rounded-xl bg-slate-950 object-contain"
-                />
+                <div
+                  className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 ${
+                    backdrop === "dark" ? "bg-slate-950" : "bg-white"
+                  }`}
+                >
+                  <SvgArtworkPreview
+                    src={activeImage.image}
+                    alt={activeImage.prompt}
+                    onClick={() => setFullscreen(true)}
+                  />
+                  <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBackdrop((b) => (b === "dark" ? "light" : "dark"))
+                      }
+                      className="rounded-md bg-black/55 px-2 py-1 text-[10px] font-medium text-white backdrop-blur hover:bg-black/75"
+                    >
+                      {backdrop === "dark" ? "Light BG" : "Dark BG"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFullscreen(true)}
+                      aria-label="View fullscreen"
+                      className="rounded-md bg-black/55 p-1.5 text-white backdrop-blur hover:bg-black/75"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
                       {activeImage.prompt}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      {isSvgItem(activeImage) ? "Vector SVG (Free)" : "AI Photo"} ·{" "}
-                      {activeImage.aspectRatio} · {activeImage.style}
+                      {isSvgItem(activeImage)
+                        ? `Vector SVG · 2× PNG Ready`
+                        : "AI Photo"}{" "}
+                      · {activeImage.aspectRatio} · {activeImage.style}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -431,7 +638,8 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                           activeImage.prompt,
                           activeImage.aspectRatio,
                           activeImage.style,
-                          isSvgItem(activeImage) ? "svg" : "raster"
+                          isSvgItem(activeImage) ? "svg" : "raster",
+                          mood
                         )
                       }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -440,14 +648,28 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                       <span>{isSi ? "නැවත" : "Regenerate"}</span>
                     </button>
                     {isSvgItem(activeImage) && (
-                      <button
-                        type="button"
-                        onClick={() => downloadAsSvg(activeImage)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>SVG</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void copySvgCode(activeImage)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          {copiedSvg ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          <span>{copiedSvg ? "Copied" : "SVG Code"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => downloadAsSvg(activeImage)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>SVG</span>
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"
@@ -455,23 +677,23 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>{isSi ? "PNG බාගත" : "Download PNG"}</span>
+                      <span>{isSi ? "2× PNG බාගත" : "Download 2× PNG"}</span>
                     </button>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-center text-slate-500 dark:text-slate-400">
-                <Layers className="mx-auto h-10 w-10 opacity-40" />
-                <p className="mt-3 text-sm font-medium">
+              <div className="max-w-sm text-center text-slate-500 dark:text-slate-400">
+                <Layers className="mx-auto h-10 w-10 text-sky-500/60" />
+                <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {isSi
-                    ? "නිර්මාණය කරන රූප මෙතැන දිස්වෙයි"
-                    : "Your generated artwork will appear here"}
+                    ? "උඩ preset එකක් click කරලා දැන්ම බලන්න!"
+                    : "Click any preset above to see it in action"}
                 </p>
-                <p className="mt-1 text-xs">
+                <p className="mt-1.5 text-xs leading-relaxed">
                   {isSi
-                    ? "Free Vector Art තෝරා දැන්ම නොමිලේ රූප සාදා PNG/SVG ලෙස බාගත කරගන්න."
-                    : "Free Vector Art works immediately with zero billing — export as PNG or SVG."}
+                    ? "Free Vector Art මඟින් posters, logos, සහ landscapes නොමිලේම හදලා crisp 2× PNG / SVG ලෙස download කරගන්න පුළුවන්."
+                    : "Free Vector Art creates layered posters, logos, and landscapes immediately with crisp 2× PNG & SVG export."}
                 </p>
               </div>
             )}
@@ -489,36 +711,76 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
             {gallery.map((item) => (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0d1322]"
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0d1322]"
               >
                 <button
                   type="button"
                   onClick={() => setActiveImage(item)}
-                  className="block aspect-square w-full overflow-hidden bg-slate-950"
+                  className="relative block aspect-video w-full overflow-hidden bg-slate-950"
                 >
                   <img
                     src={item.image}
                     alt={item.prompt}
-                    className="h-full w-full object-cover transition-transform hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </button>
                 <div className="flex items-center justify-between gap-2 p-3">
-                  <span className="truncate text-xs text-slate-700 dark:text-slate-300">
-                    {item.prompt}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.id)}
-                    aria-label="Delete image"
-                    className="rounded p-1 text-slate-400 hover:text-rose-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-medium text-slate-800 dark:text-slate-200">
+                      {item.prompt}
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-slate-500">
+                      {item.aspectRatio} · {item.style}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => downloadAsPng(item)}
+                      aria-label="Download PNG"
+                      className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-sky-600 dark:hover:bg-slate-800 dark:hover:text-sky-400"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label="Delete image"
+                      className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </section>
+      )}
+
+      {/* Fullscreen Lightbox */}
+      {fullscreen && activeImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setFullscreen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+        >
+          <button
+            type="button"
+            onClick={() => setFullscreen(false)}
+            aria-label="Close preview"
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={activeImage.image}
+            alt={activeImage.prompt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain"
+          />
+        </div>
       )}
     </div>
   );

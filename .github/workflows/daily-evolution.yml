@@ -1,0 +1,92 @@
+name: JARVIS AI Daily Evolution
+
+on:
+  schedule:
+    # 12:05 AM Sri Lanka time (Asia/Colombo = UTC+05:30) => 18:35 UTC
+    - cron: "35 18 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force regenerate today's update even if one already exists"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  evolve-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run daily evolution generator (Gemini Search + daily game drop)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SEARCH_MODEL: gemini-helium
+          GEMINI_MODEL: gemini-3.5-flash-lite
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            npx tsx scripts/daily-evolution.ts --force
+          else
+            npx tsx scripts/daily-evolution.ts
+          fi
+
+      - name: Run automated evolution tests
+        run: npm test
+
+      - name: Run TypeScript typecheck & Firestore rules lint
+        run: |
+          npm run lint
+          npx eslint firestore.rules
+
+      - name: Security baseline check
+        run: |
+          if grep -rnIE 'dangerouslySetInnerHTML|innerHTML\s*=|AIzaSy[0-9A-Za-z_-]{30,}' src api scripts --exclude='firebase-applet-config.json'; then
+            echo "Security check failed."
+            exit 1
+          fi
+
+      - name: Production build verification
+        run: npm run build
+
+      - name: Commit & push verified daily evolution data
+        run: |
+          git config user.name "jarvis-evolution-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/evolution/latest.json data/evolution/history.json
+          if git diff --cached --quiet; then
+            echo "No evolution data changes to commit."
+            exit 0
+          fi
+          DATE_KEY=$(node -e "const d = require('./data/evolution/latest.json'); console.log(d.dateKey);")
+          git commit -m "chore(evolution): verified daily update ${DATE_KEY} [skip ci]"
+          git push
+
+      - name: Ping production cron health (optional)
+        if: env.PUBLIC_SITE_URL != ''
+        env:
+          PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS --max-time 25 "${PUBLIC_SITE_URL%/}/healthz" || echo "Health check unreachable"
+          if [ -n "${CRON_SECRET}" ]; then
+            curl -fsS --max-time 45 -H "Authorization: Bearer ${CRON_SECRET}" "${PUBLIC_SITE_URL%/}/api/cron/daily-evolution" || echo "Remote cron trigger skipped"
+          fi

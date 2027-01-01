@@ -1,23 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
   Code2,
+  Command,
   Download,
+  Gamepad2,
   Globe,
   Image as ImageIcon,
   Layers,
   Mic,
   Monitor,
+  Share,
   ShieldCheck,
-  Terminal,
+  Smartphone,
 } from "lucide-react";
+import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import type { AppRoute, UiLang } from "../types.ts";
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
 
 interface PageProps {
   uiLang: UiLang;
@@ -29,10 +28,10 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
   const items = [
     {
       icon: Globe,
-      title: isSi ? "01. සිංහල, Singlish & English" : "01. Sinhala, Singlish & English",
+      title: isSi ? "01. සිංහල සහ English" : "01. Sinhala & English",
       body: isSi
-        ? "සිංහල අකුරෙන්, ලතින් අකුරු වලින් (Singlish) හෝ English වලින් ලියන්න. පද්ධතිය භාෂාව ස්වයංක්‍රීයව හඳුනාගෙන ස්වාභාවිකව පිළිතුරු සපයයි."
-        : "Automatic script detection understands native Sinhala, Latin-letter Singlish, and clear English without switching modes manually.",
+        ? "සිංහල සහ English භාෂා වලින් ස්වාභාවිකව කතා කරන්න. English අකුරෙන් සිංහල ටයිප් කළත් (උදා: 'oyata kohomada?') JARVIS ස්වයංක්‍රීයව තේරුම් අරන් පිළිතුරු දෙයි."
+        : "Clean Sinhala and English interface with automatic understanding of Romanized Sinhala typed using English letters (for example: 'oyata kohomada?').",
     },
     {
       icon: Layers,
@@ -57,10 +56,10 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
     },
     {
       icon: ImageIcon,
-      title: isSi ? "05. AI Image Generator Studio" : "05. AI Image Generator Studio",
+      title: isSi ? "05. Art & Image Studio" : "05. Art & Image Studio",
       body: isSi
-        ? "Aspect ratios 4ක් සහ art styles 6ක් සමඟ රූප නිර්මාණය, බාගත කිරීම සහ මෑත ගැලරිය. සටහන: Gemini image models සඳහා billing සක්‍රීය API key එකක් අවශ්‍යයි."
-        : "Generate images across 4 aspect ratios and 6 styles with local gallery and download support. Note: Gemini image generation requires a billing-enabled API key.",
+        ? "නොමිලේම layered Vector Posters, Logos සහ Illustrations හදලා 2× High-Res PNG හෝ SVG ලෙස බාගත කරන්න. අමතරව billing සක්‍රීය API key එකකින් AI Photo mode ද ලබාගත හැක."
+        : "Create free layered vector posters, logos, and illustrations across 4 aspect ratios, 6 styles, and 6 color moods — export instantly as 2× PNG or SVG. Optional AI Photo mode works with a billing-enabled key.",
     },
     {
       icon: Mic,
@@ -68,6 +67,20 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
       body: isSi
         ? "සිංහල/English කටහඬින් type කිරීම, Read Aloud, photo paste/upload, සේවාදායක මට්ටමේ API key ආරක්ෂාව සහ rate limiting."
         : "Browser voice input, read-aloud TTS, clipboard image paste, strict server-side key isolation, secret-redacted logging, and per-IP rate limiting.",
+    },
+    {
+      icon: Gamepad2,
+      title: isSi ? "07. JARVIS Games & Storm Blade 3D" : "07. JARVIS Games & Storm Blade 3D",
+      body: isSi
+        ? "Original ක්‍රීඩා 6ක්! Storm Blade: 3D Arena එකේ original 3D fighters 9 දෙනෙක්, Best-of-3 සටන්, Substitution teleport සහ Local Rank/XP. තව Robot Battle, Space Battle, Racing, Puzzle සහ Memory."
+        : "Six playable browser games led by Storm Blade: 3D Arena with 9 original cel-shaded 3D fighters, Best-of-3 rounds, Substitution teleports, and Local Rank/XP — plus Robot Battle, Space Battle, Racing, Puzzle, and Memory.",
+    },
+    {
+      icon: Command,
+      title: isSi ? "08. PWA Install & Quick Commands" : "08. PWA Install & Quick Commands",
+      body: isSi
+        ? "Android, Windows සහ iPhone වලට standalone App එකක් ලෙස Install කරගන්න. Chat එකේ '/' slash commands, Ctrl+K Command Palette, Canvas reader සහ Local JSON backup."
+        : "Install as a standalone app on Android, Windows, and iPhone. Navigate instantly with Ctrl+K Command Palette, '/' slash commands, distraction-free Canvas reader, and local JSON backups.",
     },
   ];
 
@@ -105,7 +118,7 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
       </div>
 
       {onNavigate && (
-        <div className="mt-12">
+        <div className="mt-12 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate("app")}
@@ -113,6 +126,14 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
           >
             <span>{isSi ? "දැන් Chat අරඹන්න" : "Try JARVIS AI Chat"}</span>
             <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("games")}
+            className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-white px-5 py-3 text-sm font-semibold text-cyan-800 hover:bg-cyan-50 dark:border-cyan-400/35 dark:bg-[#0d1322] dark:text-cyan-300 dark:hover:bg-cyan-500/10"
+          >
+            <Gamepad2 className="h-4 w-4" />
+            <span>{isSi ? "JARVIS Games (6)" : "Play JARVIS Games"}</span>
           </button>
         </div>
       )}
@@ -129,8 +150,8 @@ export function AboutPage({ uiLang }: PageProps) {
       </h1>
       <p className="mt-4 sinhala-text text-base text-slate-700 dark:text-slate-300">
         {isSi
-          ? "JARVIS AI යනු ශ්‍රී ලංකාවේ Pulaja Kahandawala විසින් නිර්මාණය කරන ලද ස්වාධීන AI සහායක ව්‍යාපෘතියකි. අපේ අරමුණ වන්නේ සිසුන්ට, නිර්මාපකයන්ට සහ සාමාන්‍ය පරිශීලකයන්ට සිංහල, Singlish සහ English භාෂාවලින් පහසුවෙන් AI සහාය ලබා ගත හැකි වේගවත්, පිරිසිදු වේදිකාවක් සැපයීමයි."
-          : "JARVIS AI is an independent AI assistant platform created by Pulaja Kahandawala in Sri Lanka. Its mission is to make modern AI practical, approachable, and fast in Sinhala, Singlish, and English for students, developers, and everyday users."}
+          ? "JARVIS AI යනු ශ්‍රී ලංකාවේ Pulaja Kahandawala විසින් නිර්මාණය කරන ලද ස්වාධීන AI සහායක ව්‍යාපෘතියකි. අපේ අරමුණ වන්නේ සිසුන්ට, නිර්මාපකයන්ට සහ සාමාන්‍ය පරිශීලකයන්ට සිංහල සහ English භාෂාවලින් පහසුවෙන් AI සහාය ලබා ගත හැකි වේගවත්, පිරිසිදු වේදිකාවක් සැපයීමයි."
+          : "JARVIS AI is an independent AI assistant platform created by Pulaja Kahandawala in Sri Lanka. Its mission is to make modern AI practical, approachable, and fast in Sinhala and English for students, developers, and everyday users."}
       </p>
 
       <div className="mt-10 grid gap-6 border-y border-slate-200 py-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
@@ -163,7 +184,7 @@ export function AboutPage({ uiLang }: PageProps) {
             {isSi ? "භාෂා" : "Languages"}
           </div>
           <div className="mt-1 text-base font-semibold text-slate-950 dark:text-white">
-            SI · Singlish · EN
+            SI · EN
           </div>
         </div>
       </div>
@@ -184,167 +205,128 @@ export function AboutPage({ uiLang }: PageProps) {
 
 export function DownloadPage({ uiLang }: PageProps) {
   const isSi = uiLang === "si";
-  const [installPrompt, setInstallPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [installedMsg, setInstalledMsg] = useState("");
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
-
-  const handleInstallPwa = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const res = await installPrompt.userChoice;
-    if (res.outcome === "accepted") {
-      setInstalledMsg(
-        isSi
-          ? "JARVIS AI ඔබේ උපාංගයට ස්ථාපනය කළා!"
-          : "JARVIS AI has been installed as a desktop app."
-      );
-      setInstallPrompt(null);
-    }
-  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
-          {isSi ? "Windows සඳහා JARVIS AI" : "Download JARVIS AI for Windows"}
-        </h1>
-        <p className="mt-3 sinhala-text text-base text-slate-600 dark:text-slate-400">
+        <p className="text-xs font-semibold text-sky-700 dark:text-sky-400">
+          {isSi ? "Progressive Web App · Android, Windows & iPhone" : "Progressive Web App · Android, Windows & iPhone"}
+        </p>
+        <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
           {isSi
-            ? "පහළ Download button එක click කළ ගමන්ම Windows desktop package එක හෝ instant launcher එක කෙලින්ම download වෙනවා."
-            : "Click Download below to save the complete Windows desktop package or instant standalone launcher immediately."}
+            ? "JARVIS AI ඔබේ උපාංගයට Install කරගන්න"
+            : "Install JARVIS AI on Any Device"}
+        </h1>
+        <p className="mt-3 sinhala-text text-base text-slate-600 dark:text-slate-300">
+          {isSi
+            ? "APK හෝ ZIP අවශ්‍ය නැතුව Chrome, Edge හෝ Safari හරහා කෙලින්ම වෙනම App එකක් විදිහට Install කරගන්න. එකම backend එක සහ සියලුම AI විශේෂාංග ආරක්ෂිතව වැඩ කරයි."
+            : "No manual APK or ZIP required for everyday installation. Install directly from your browser so JARVIS AI opens in its own standalone window with offline shell caching."}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
-            download="JARVIS-AI-Windows-Desktop.zip"
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
-          >
-            <Download className="h-4 w-4" />
-            <span>
-              {isSi
-                ? "Download Windows Package (.zip)"
-                : "Download Windows Package (.zip)"}
-            </span>
-          </a>
-
-          <a
-            href="/downloads/JARVIS-AI-Launcher.bat"
-            download="JARVIS-AI-Launcher.bat"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0d1322] dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Monitor className="h-4 w-4" />
-            <span>
-              {isSi ? "Instant Launcher (.bat)" : "Instant Launcher (.bat)"}
-            </span>
-          </a>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <PWAInstallButton uiLang={uiLang} variant="hero" showInstalledBadge />
         </div>
       </div>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
-        {/* Card 1: Instant ZIP Package */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        {/* Card 1: Android */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0c1426]">
           <div>
-            <Download className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            <Smartphone className="h-5 w-5 text-sky-600 dark:text-sky-400" />
             <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
-              {isSi
-                ? "1. සම්පූර්ණ Windows Package"
-                : "1. Complete Windows Package"}
+              {isSi ? "1. Android දුරකථන" : "1. Android Phones"}
             </h2>
             <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
               {isSi
-                ? "Unzip කරලා Start-JARVIS-AI.bat double-click කළාම app එක open වෙනවා. Build-Windows-Installer.bat click කළාම native .exe installer එක build වෙනවා (Node.js අවශ්‍යයි)."
-                : "Unzip and run Start-JARVIS-AI.bat immediately, or double-click Build-Windows-Installer.bat to compile the native Electron .exe installer with shortcuts and uninstaller."}
+                ? "Google Chrome හෝ Edge වලින් Install JARVIS AI ඔබලා තහවුරු කරන්න. Home Screen එකට අයිකනය ඇවිත් standalone mode එකෙන් open වේ."
+                : "Tap Install JARVIS AI in Chrome or Edge and confirm. The JARVIS AI icon is added to your Home Screen and launches in full standalone mode."}
             </p>
-          </div>
-          <a
-            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
-            download="JARVIS-AI-Windows-Desktop.zip"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
-          >
-            <span>JARVIS-AI-Windows-Desktop.zip (19 KB)</span>
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-
-        {/* Card 2: Instant Standalone Launcher */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
-          <div>
-            <Monitor className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
-              {isSi
-                ? "2. Instant Launcher (No Install)"
-                : "2. Instant Launcher (No Node.js)"}
-            </h2>
-            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
-              {isSi
-                ? "Node.js ඕනේ නෑ! Edge හෝ Chrome හරහා browser tabs නැතුව වෙනම desktop app window එකකින් JARVIS AI open වෙනවා."
-                : "Zero dependencies. Double-click to open JARVIS AI in its own dedicated frameless window via Microsoft Edge or Google Chrome."}
-            </p>
-          </div>
-          <a
-            href="/downloads/JARVIS-AI-Launcher.bat"
-            download="JARVIS-AI-Launcher.bat"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
-          >
-            <span>JARVIS-AI-Launcher.bat (&lt;1 KB)</span>
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-
-        {/* Card 3: PWA Install */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1322]">
-          <div>
-            <Terminal className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
-              {isSi ? "3. Browser Desktop App" : "3. Install via Browser (PWA)"}
-            </h2>
-            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
-              {isSi
-                ? "Windows 10/11, macOS, Android හෝ Linux වල Start Menu / Taskbar shortcut එකක් සමඟ install කරගන්න."
-                : "Install directly onto your Start Menu, Taskbar, or home screen from Chrome or Edge."}
-            </p>
-            {installedMsg && (
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>{installedMsg}</span>
-              </p>
-            )}
           </div>
           <div className="mt-5">
-            {installPrompt ? (
-              <button
-                type="button"
-                onClick={() => void handleInstallPwa()}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>{isSi ? "දැන් Install කරන්න" : "Install App Now"}</span>
-              </button>
-            ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isSi
-                  ? "Address bar එකේ Install අයිකනය ඔබන්න."
-                  : "Use the Install icon in Chrome or Edge."}
-              </p>
-            )}
+            <PWAInstallButton
+              uiLang={uiLang}
+              variant="card"
+              labelOverride={isSi ? "Install JARVIS AI" : "Install JARVIS AI"}
+              showInstalledBadge
+            />
+          </div>
+        </div>
+
+        {/* Card 2: Windows Computers */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0c1426]">
+          <div>
+            <Monitor className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
+              {isSi ? "2. Windows පරිගණක" : "2. Windows Computers"}
+            </h2>
+            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
+              {isSi
+                ? "Google Chrome හෝ Microsoft Edge වලින් Install කරගත්තම Start Menu එකට සහ Taskbar එකට ඇවිත් වෙනම window එකක open වෙනවා."
+                : "Install directly via Chrome or Microsoft Edge. JARVIS AI appears in your Start Menu and opens in its own dedicated application window."}
+            </p>
+          </div>
+          <div className="mt-5">
+            <PWAInstallButton
+              uiLang={uiLang}
+              variant="card"
+              labelOverride={
+                isSi ? "පරිගණකයට Install කරන්න" : "Install on Computer"
+              }
+              showInstalledBadge
+            />
+          </div>
+        </div>
+
+        {/* Card 3: iPhone & iPad */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0c1426]">
+          <div>
+            <Share className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <h2 className="mt-4 text-lg font-semibold text-slate-950 dark:text-white">
+              {isSi ? "3. iPhone & iPad (Safari)" : "3. iPhone & iPad (Safari)"}
+            </h2>
+            <p className="mt-2 sinhala-text text-sm text-slate-600 dark:text-slate-400">
+              {isSi
+                ? "Safari toolbar එකේ Share බොත්තම ඔබලා Add to Home Screen තෝරන්න. එතකොට app icon එක Home Screen එකේ පෙන්වනවා."
+                : "Open JARVIS AI in Safari, tap the Share button, then choose Add to Home Screen to launch in standalone mode."}
+            </p>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{isSi ? "180×180 Apple Touch Icon සූදානම්" : "Apple Touch Icon ready"}</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#0b101b] dark:text-slate-400">
-        {isSi
-          ? "විනිවිදභාවය සහ ආරක්ෂාව: මෙම cloud Linux server එකෙන් signed .exe binary එකක් compile කළ නොහැකි නිසා, ඒ වෙනුවට real downloadable desktop ZIP package + one-click Build-Windows-Installer.bat + GitHub Actions workflow (.github/workflows/build-windows-desktop.yml) සූදානම් කර ඇත. කිසිම API key එකක් package එකේ නැත (contextIsolation: true, nodeIntegration: false, sandbox: true)."
-          : "Honesty & security note: No fake prebuilt .exe is hosted here because this cloud environment runs Linux without Windows packaging tools. The ZIP contains the verified Electron app, instant launcher, and one-click Windows .exe builder (plus GitHub Actions CI). Zero API keys are bundled, and Electron sandboxing is enabled."}
+      {/* Optional Advanced Desktop Package */}
+      <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-[#0a1020]">
+        <h3 className="text-sm font-semibold text-slate-950 dark:text-white">
+          {isSi
+            ? "අමතර (Optional): Windows Launcher & Source Package"
+            : "Optional Advanced Option: Windows Launcher & Desktop Package"}
+        </h3>
+        <p className="mt-1.5 sinhala-text text-xs text-slate-600 dark:text-slate-400">
+          {isSi
+            ? "සාමාන්‍ය භාවිතයට ඉහත PWA Install එක ප්‍රමාණවත්. Developers ලාට හෝ offline script launcher අවශ්‍ය අයට පමණක් පහළ verified files ලබාගත හැක (API keys කිසිවක් මෙහි නැත)."
+            : "Most users should use the browser PWA install above. These optional verified files are provided only for users who want a standalone launcher script or the Electron source project (zero API keys bundled)."}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a
+            href="/downloads/JARVIS-AI-Windows-Desktop.zip"
+            download="JARVIS-AI-Windows-Desktop.zip"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0d1528] dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>JARVIS-AI-Windows-Desktop.zip (19 KB)</span>
+          </a>
+          <a
+            href="/downloads/JARVIS-AI-Launcher.bat"
+            download="JARVIS-AI-Launcher.bat"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0d1528] dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            <span>JARVIS-AI-Launcher.bat (&lt;1 KB)</span>
+          </a>
+        </div>
       </div>
     </div>
   );
