@@ -25,6 +25,7 @@
     />
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jarvis-ai-studio-ruby.vercel.app/" />
     <meta
       property="og:title"
       content="JARVIS AI – Sinhala &amp; English AI Platform &amp; 3D Games | Sri Lanka"
@@ -34,6 +35,8 @@
       content="Chat in Sinhala or English, write code, create Free Vector Art, play Storm Blade 3D Arena with 9 original fighters, and install on Android, Windows, or iPhone."
     />
     <meta property="og:site_name" content="JARVIS AI" />
+
+    <link rel="canonical" href="https://jarvis-ai-studio-ruby.vercel.app/" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -58,26 +61,74 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "JARVIS AI",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Web, Android, Windows, iOS",
-        "description": "Sinhala and English AI platform from Sri Lanka for chat, coding, study, writing, Google Search grounding, Free Vector Art creation, and 6 playable games including Storm Blade 3D Arena.",
-        "creator": {
-          "@type": "Person",
-          "name": "Pulaja Kahandawala"
-        },
-        "inLanguage": ["si", "en"],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://jarvis-ai-studio-ruby.vercel.app/#creator",
+            "name": "Pulaja Kahandawala",
+            "alternateName": "පුලජ කහඳවල",
+            "url": "https://jarvis-ai-studio-ruby.vercel.app/about",
+            "nationality": {
+              "@type": "Country",
+              "name": "Sri Lanka"
+            },
+            "sameAs": [
+              "https://github.com/kahandawalapulaja-jpg"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://jarvis-ai-studio-ruby.vercel.app/#website",
+            "url": "https://jarvis-ai-studio-ruby.vercel.app/",
+            "name": "JARVIS AI",
+            "inLanguage": ["si", "en"],
+            "author": {
+              "@id": "https://jarvis-ai-studio-ruby.vercel.app/#creator"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "JARVIS AI",
+            "url": "https://jarvis-ai-studio-ruby.vercel.app/",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Web, Android, Windows, iOS",
+            "description": "Sinhala and English AI platform built by Pulaja Kahandawala in Sri Lanka for chat, coding, study, writing, Google Search grounding, Free Vector Art creation, and 6 playable games including Storm Blade 3D Arena.",
+            "creator": {
+              "@id": "https://jarvis-ai-studio-ruby.vercel.app/#creator"
+            },
+            "author": {
+              "@id": "https://jarvis-ai-studio-ruby.vercel.app/#creator"
+            },
+            "inLanguage": ["si", "en"],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        ]
       }
     </script>
   </head>
   <body class="antialiased selection:bg-sky-500/30 selection:text-sky-900 dark:selection:text-sky-100">
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>JARVIS AI by Pulaja Kahandawala (පුලජ කහඳවල)</h1>
+        <p>
+          Bilingual Sinhala and English AI platform created by Pulaja Kahandawala in Sri Lanka.
+          Includes AI chat, coding tutor, live web search, Free Vector Art and poster studio,
+          daily knowledge updates, and 6 original browser games including Storm Blade 3D Arena.
+        </p>
+        <nav>
+          <a href="/app">Open Workspace</a> ·
+          <a href="/images">Art Studio</a> ·
+          <a href="/games">Games</a> ·
+          <a href="/updates">Daily Updates</a> ·
+          <a href="/about">About Pulaja Kahandawala</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
