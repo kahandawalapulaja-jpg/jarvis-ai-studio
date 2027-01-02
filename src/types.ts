@@ -69,7 +69,7 @@ export interface ChatMessage {
     mode: ChatMode;
     webSearch: boolean;
     aspectRatio?: ImageAspectRatio;
-    imageFormat?: "raster" | "svg";
+    imageFormat?: "raster" | "svg" | "free_photo";
     attachment?: ChatAttachment;
   };
 }

@@ -23,6 +23,10 @@ import {
   decodeSvgDataUrl,
 } from "../components/SvgArtworkPreview.tsx";
 import {
+  composePosterTextOverlay,
+  fetchAndComposeFreePhoto,
+} from "../utils/freePhoto.ts";
+import {
   createId,
   loadImageHistory,
   saveImageHistory,
@@ -114,8 +118,8 @@ const INSPIRATIONS: Array<{
   {
     titleSi: "2027 නව වසර සුබපැතුම්",
     titleEn: "2027 Greeting Poster",
-    prompt: "Elegant 2027 Sri Lankan New Year greeting poster with radiant golden sunrise halo, blooming pink lotus flowers, glowing brass oil lamps, white peace dove, misty mountains with white stupa, and clear Sinhala greeting text '2027 සුබ නව වසරක් වේවා!'",
-    style: "editorial",
+    prompt: "Serene golden Buddha meditating under radiant sunrise light surrounded by blooming pink lotus flowers, glowing brass oil lamps, white peace dove, misty Sri Lankan mountains with white stupa, cinematic lighting, ultra-detailed digital painting",
+    style: "photorealistic",
     mood: "royal",
     ratio: "3:4",
   },
@@ -181,13 +185,16 @@ function slugifyPrompt(prompt: string): string {
 
 export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
   const isSi = uiLang === "si";
-  const [format, setFormat] = useState<"svg" | "raster">("svg");
+  const [format, setFormat] = useState<"free_photo" | "svg">("free_photo");
   const [prompt, setPrompt] = useState("");
-  const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("16:9");
-  const [style, setStyle] = useState<ImageStyle>("editorial");
-  const [mood, setMood] = useState<ColorMood>("sunset");
+  const [posterText, setPosterText] = useState("");
+  const [posterSubText, setPosterSubText] = useState("");
+  const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("3:4");
+  const [style, setStyle] = useState<ImageStyle>("photorealistic");
+  const [mood, setMood] = useState<ColorMood>("royal");
   const [backdrop, setBackdrop] = useState<"dark" | "light">("dark");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingNote, setLoadingNote] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [errorCode, setErrorCode] = useState("");
   const [copiedSvg, setCopiedSvg] = useState(false);
@@ -205,13 +212,24 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
     rawPrompt = prompt,
     targetRatio = aspectRatio,
     targetStyle = style,
-    targetFormat: "svg" | "raster" = format,
-    targetMood: ColorMood = mood
+    targetFormat: "free_photo" | "svg" = format,
+    targetMood: ColorMood = mood,
+    overrideTitle?: string,
+    overrideSub?: string
   ) => {
     const clean = rawPrompt.trim();
     if (clean.length < 3 || isLoading) return;
 
     setIsLoading(true);
+    setLoadingNote(
+      targetFormat === "free_photo"
+        ? isSi
+          ? "High-quality රූපය සූදානම් කරමින් (තත්පර 10–25)..."
+          : "Preparing your high-quality AI photo (10–25s)..."
+        : isSi
+          ? "Vector Art නිර්මාණය කරමින්..."
+          : "Creating vector artwork..."
+    );
     setErrorMsg("");
     setErrorCode("");
 
@@ -231,13 +249,18 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
         }),
       });
       const data = (await res.json()) as {
+        mode?: "free_photo";
+        photoUrl?: string;
+        enhancedPrompt?: string;
+        overlayTitle?: string;
+        overlaySubtitle?: string;
         image?: string;
         format?: "svg" | "raster";
         text?: string;
         detail?: string;
         code?: string;
       };
-      if (!res.ok || !data.image) {
+      if (!res.ok) {
         setErrorCode(data.code || "");
         throw new Error(
           data.detail ||
@@ -247,13 +270,61 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
         );
       }
 
+      let finalImageDataUrl = data.image || "";
+      let finalFormat: "svg" | "raster" =
+        data.format || (targetFormat === "svg" ? "svg" : "raster");
+
+      if (data.mode === "free_photo" && data.photoUrl) {
+        const chosenTitle =
+          (overrideTitle !== undefined ? overrideTitle : posterText).trim() ||
+          data.overlayTitle ||
+          "";
+        const chosenSub =
+          (overrideSub !== undefined ? overrideSub : posterSubText).trim() ||
+          data.overlaySubtitle ||
+          "";
+        const freeResult = await fetchAndComposeFreePhoto({
+          photoUrl: data.photoUrl,
+          enhancedPrompt: data.enhancedPrompt || clean,
+          overlayTitle: chosenTitle,
+          overlaySubtitle: chosenSub,
+          isSi,
+        });
+        finalImageDataUrl = freeResult.imageDataUrl;
+        finalFormat = "raster";
+      } else if (
+        finalImageDataUrl &&
+        finalFormat === "raster" &&
+        (posterText.trim() || posterSubText.trim() || data.overlayTitle || data.overlaySubtitle)
+      ) {
+        const chosenTitle =
+          (overrideTitle !== undefined ? overrideTitle : posterText).trim() ||
+          data.overlayTitle ||
+          "";
+        const chosenSub =
+          (overrideSub !== undefined ? overrideSub : posterSubText).trim() ||
+          data.overlaySubtitle ||
+          "";
+        finalImageDataUrl = await composePosterTextOverlay(
+          finalImageDataUrl,
+          chosenTitle,
+          chosenSub
+        );
+      }
+
+      if (!finalImageDataUrl) {
+        throw new Error(
+          isSi ? "රූපය ලබාගැනීමට නොහැකි වුණා." : "Could not generate image right now."
+        );
+      }
+
       const item: ImageHistoryItem = {
         id: createId(),
         prompt: clean,
         style: targetStyle,
         aspectRatio: targetRatio,
-        image: data.image,
-        format: data.format || targetFormat,
+        image: finalImageDataUrl,
+        format: finalFormat,
         createdAt: Date.now(),
       };
       setActiveImage(item);
@@ -268,16 +339,32 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
       );
     } finally {
       setIsLoading(false);
+      setLoadingNote("");
     }
   };
 
   const applyInspiration = (preset: (typeof INSPIRATIONS)[number]) => {
+    const isNewYear = preset.titleEn === "2027 Greeting Poster";
+    const defaultTitle = isNewYear ? "2027 සුබ නව වසරක් වේවා!" : "";
+    const defaultSub = isNewYear
+      ? "ඔබ සැමට සාමය, සතුට සහ නිරෝගී සුවය පිරි නව වසරක්!"
+      : "";
     setPrompt(preset.prompt);
     setStyle(preset.style);
     setMood(preset.mood);
     setAspectRatio(preset.ratio);
-    setFormat("svg");
-    void generate(preset.prompt, preset.ratio, preset.style, "svg", preset.mood);
+    setPosterText(defaultTitle);
+    setPosterSubText(defaultSub);
+    setFormat("free_photo");
+    void generate(
+      preset.prompt,
+      preset.ratio,
+      preset.style,
+      "free_photo",
+      preset.mood,
+      defaultTitle,
+      defaultSub
+    );
   };
 
   const downloadAsSvg = (item: ImageHistoryItem) => {
@@ -394,6 +481,22 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               <button
                 type="button"
                 onClick={() => {
+                  setFormat("free_photo");
+                  setErrorMsg("");
+                  setErrorCode("");
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+                  format === "free_photo"
+                    ? "bg-white text-sky-700 shadow-sm dark:bg-slate-800 dark:text-sky-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span>AI Photo (Free)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setFormat("svg");
                   setErrorMsg("");
                   setErrorCode("");
@@ -405,23 +508,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>Free Vector Art</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormat("raster");
-                  setErrorMsg("");
-                  setErrorCode("");
-                }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
-                  format === "raster"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                <ImageIcon className="h-3.5 w-3.5" />
-                <span>AI Photo (Paid)</span>
+                <span>Vector Art (Free)</span>
               </button>
             </div>
 
@@ -429,7 +516,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               htmlFor="image-prompt"
               className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              {isSi ? "රූප විස්තරය" : "Describe your artwork"}
+              {isSi ? "රූප විස්තරය (සිංහල / English)" : "Describe your picture"}
             </label>
             <textarea
               id="image-prompt"
@@ -439,41 +526,68 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={
                 isSi
-                  ? "උදා: Golden sunrise over Sigiriya rock fortress with lotus lake reflections..."
+                  ? "උදා: ලස්සන හිරු උදාවක් සමඟ නෙළුම් මල් සහ පහන් ඇති ශ්‍රී ලාංකික පෝස්ටරයක්..."
                   : "e.g., Golden sunrise over Sigiriya rock fortress with lotus lake reflections..."
               }
               className="mt-2 w-full resize-none rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-[#070b14] dark:text-white dark:placeholder-slate-500"
             />
 
-            {/* Color Mood Swatches */}
-            {format === "svg" && (
-              <div className="mt-5">
-                <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {isSi ? "වර්ණ තේමාව (Color Mood)" : "Color mood"}
+            {/* Optional Poster Greeting Text Overlay for AI Photo (Free) */}
+            {format === "free_photo" && (
+              <div className="mt-4 space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-[#070b14]/70">
+                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  {isSi
+                    ? "පෝස්ටරයේ දැමිය යුතු සිංහල/English අකුරු (අවශ්‍ය නම් පමණක්)"
+                    : "Optional poster headline (Sinhala / English)"}
                 </div>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {MOODS.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setMood(m.id)}
-                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        mood === m.id
-                          ? "border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-400/15 dark:text-sky-200"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#070b14] dark:text-slate-400 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      <span
-                        className={`h-3.5 w-3.5 shrink-0 rounded-full bg-gradient-to-br ${m.swatch}`}
-                      />
-                      <span className="truncate">
-                        {isSi ? m.labelSi : m.labelEn}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <input
+                  type="text"
+                  maxLength={90}
+                  value={posterText}
+                  onChange={(e) => setPosterText(e.target.value)}
+                  placeholder={isSi ? "උදා: 2027 සුබ නව වසරක් වේවා!" : "e.g., Happy New Year 2027!"}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-[#0d1322] dark:text-white dark:placeholder-slate-500"
+                />
+                <input
+                  type="text"
+                  maxLength={140}
+                  value={posterSubText}
+                  onChange={(e) => setPosterSubText(e.target.value)}
+                  placeholder={
+                    isSi ? "උප පේළිය (උදා: සාමය සතුට පිරි වසරක්!)" : "Optional subtitle blessing"
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-[#0d1322] dark:text-white dark:placeholder-slate-500"
+                />
               </div>
             )}
+
+            {/* Color Mood Swatches */}
+            <div className="mt-5">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {isSi ? "වර්ණ තේමාව (Color Mood)" : "Color mood"}
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {MOODS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMood(m.id)}
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      mood === m.id
+                        ? "border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-400/15 dark:text-sky-200"
+                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#070b14] dark:text-slate-400 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    <span
+                      className={`h-3.5 w-3.5 shrink-0 rounded-full bg-gradient-to-br ${m.swatch}`}
+                    />
+                    <span className="truncate">
+                      {isSi ? m.labelSi : m.labelEn}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="mt-5">
               <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -532,16 +646,15 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
               )}
               <span>
                 {isLoading
-                  ? isSi
-                    ? "නිර්මාණය කරමින්..."
-                    : "Creating artwork..."
+                  ? loadingNote ||
+                    (isSi ? "නිර්මාණය කරමින්..." : "Creating picture...")
                   : format === "svg"
                     ? isSi
                       ? "ලස්සන Vector Art සාදන්න"
                       : "Generate Free Vector Art"
                     : isSi
-                      ? "AI Photo සාදන්න"
-                      : "Generate AI Photo"}
+                      ? "High-Quality AI Photo සාදන්න (නොමිලේ)"
+                      : "Generate Free AI Photo"}
               </span>
             </button>
 
@@ -554,23 +667,34 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span className="sinhala-text">{errorMsg}</span>
                 </div>
-                {format === "raster" && errorCode === "quota_hard" && (
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setFormat("svg");
-                      void generate(prompt, aspectRatio, style, "svg", mood);
-                    }}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                    onClick={() => void generate(prompt, aspectRatio, style, format, mood)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-100"
                   >
-                    <Layers className="h-3.5 w-3.5" />
-                    <span>
-                      {isSi
-                        ? "නොමිලේ Vector Art ලෙස සාදන්න"
-                        : "Generate Free Vector Art Instead"}
-                    </span>
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>{isSi ? "නැවත උත්සාහ කරන්න" : "Retry"}</span>
                   </button>
-                )}
+                  {format === "free_photo" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormat("svg");
+                        void generate(prompt, aspectRatio, style, "svg", mood);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                    >
+                      <Layers className="h-3.5 w-3.5" />
+                      <span>
+                        {isSi
+                          ? "ක්ෂණික Vector Art සාදන්න"
+                          : "Instant Vector Art"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+                {errorCode === "quota_hard" ? null : null}
               </div>
             )}
           </div>
@@ -648,7 +772,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
                           activeImage.prompt,
                           activeImage.aspectRatio,
                           activeImage.style,
-                          isSvgItem(activeImage) ? "svg" : "raster",
+                          isSvgItem(activeImage) ? "svg" : "free_photo",
                           mood
                         )
                       }

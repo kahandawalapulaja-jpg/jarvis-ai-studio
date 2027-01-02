@@ -1767,3 +1767,198 @@ export function sanitizeSvgArtwork(
   return cleaned;
 }
 
+export function getFreePhotoDimensions(aspectRatio: string): {
+  width: number;
+  height: number;
+} {
+  switch (aspectRatio) {
+    case "16:9":
+      return { width: 1024, height: 576 };
+    case "4:3":
+      return { width: 1024, height: 768 };
+    case "3:4":
+      return { width: 768, height: 1024 };
+    case "4:5":
+      return { width: 816, height: 1024 };
+    case "9:16":
+      return { width: 576, height: 1024 };
+    default:
+      return { width: 1024, height: 1024 };
+  }
+}
+
+export function buildFreePhotoPromptPayload(
+  prompt: string,
+  aspectRatio: string,
+  mood?: string
+): Record<string, unknown> {
+  const paletteHint =
+    mood && SVG_MOOD_PALETTES[mood] ? ` Preferred lighting/palette: ${SVG_MOOD_PALETTES[mood]}` : "";
+  return {
+    system_instruction: {
+      parts: [
+        {
+          text: `You are an expert AI art director preparing prompts for a photorealistic FLUX image generator.
+Convert the user's request (which may be in Sinhala, Singlish, or English) into strict JSON with exactly these 3 keys:
+{
+  "enhancedPrompt": "...",
+  "overlayTitle": "...",
+  "overlaySubtitle": "..."
+}
+Rules:
+1. "enhancedPrompt": Write a vivid, ultra-detailed English description (45-95 words) suitable for a breathtaking photorealistic or cinematic digital-painting image. Include lighting (golden rays, volumetric glow, bokeh, soft shadows), rich textures, depth of field, atmospheric background, and Sri Lankan cultural accuracy where relevant. IMPORTANT: Explicitly describe NO text, NO letters, NO words, NO logos, NO watermark inside the image itself (because text will be overlaid separately in razor-sharp fonts).${paletteHint}
+2. "overlayTitle": If the user asks for a greeting card, poster, banner, birthday/new year wish, or quotes specific text (in Sinhala or English), put the short crisp main headline here (e.g., "2027 සුබ නව වසරක් වේවා!"). Otherwise leave "".
+3. "overlaySubtitle": If the user asks for a greeting card/poster wish, put a short warm blessing/subline (max 10 words, matching the user's language). Otherwise leave "".
+Output ONLY raw valid JSON, no markdown fences.`,
+        },
+      ],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: `Aspect ratio: ${aspectRatio}. User request: ${prompt}`,
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.45,
+      maxOutputTokens: 512,
+    },
+  };
+}
+
+export function parseEnhancedPhotoJson(
+  rawText: string,
+  fallbackPrompt: string
+): {
+  enhancedPrompt: string;
+  overlayTitle: string;
+  overlaySubtitle: string;
+} {
+  const cleanFallback = fallbackPrompt
+    .replace(/[\u0D80-\u0DFF]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const baseFallback =
+    cleanFallback.length >= 6
+      ? `${cleanFallback}, ultra-detailed photorealistic cinematic lighting, rich atmospheric depth, sharp focus, vibrant harmonious colors, no text, no letters, no watermark`
+      : "Serene Sri Lankan golden sunrise over misty mountains, glowing lotus flowers, warm volumetric sunlight, ultra-detailed cinematic digital painting, no text, no letters, no watermark";
+
+  if (!rawText) {
+    return {
+      enhancedPrompt: baseFallback,
+      overlayTitle: "",
+      overlaySubtitle: "",
+    };
+  }
+  const stripped = rawText
+    .replace(/```(?:json)?\s*/gi, "")
+    .replace(/```/g, "")
+    .trim();
+  const start = stripped.indexOf("{");
+  const end = stripped.lastIndexOf("}");
+  if (start !== -1 && end > start) {
+    try {
+      const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
+        string,
+        unknown
+      >;
+      const ep =
+        typeof parsed.enhancedPrompt === "string"
+          ? parsed.enhancedPrompt.trim().slice(0, 750)
+          : "";
+      const ot =
+        typeof parsed.overlayTitle === "string"
+          ? parsed.overlayTitle.trim().slice(0, 90)
+          : "";
+      const os =
+        typeof parsed.overlaySubtitle === "string"
+          ? parsed.overlaySubtitle.trim().slice(0, 140)
+          : "";
+      if (ep.length >= 10) {
+        return {
+          enhancedPrompt: ep.toLowerCase().includes("no text")
+            ? ep
+            : `${ep}, no text, no letters, no watermark`,
+          overlayTitle: ot,
+          overlaySubtitle: os,
+        };
+      }
+    } catch {
+      // Fall through to safe fallback
+    }
+  }
+  return {
+    enhancedPrompt: baseFallback,
+    overlayTitle: "",
+    overlaySubtitle: "",
+  };
+}
+
+export function buildPollinationsImageUrl(
+  enhancedPrompt: string,
+  width: number,
+  height: number,
+  seed: number
+): string {
+  const safePrompt = encodeURIComponent(enhancedPrompt.slice(0, 700));
+  const params = new URLSearchParams({
+    model: "flux",
+    nologo: "true",
+    safe: "true",
+    private: "true",
+    width: String(width),
+    height: String(height),
+    seed: String(seed),
+  });
+  return `https://image.pollinations.ai/prompt/${safePrompt}?${params.toString()}`;
+}
+
+export async function tryCloudflareFreeFluxImage(options: {
+  prompt: string;
+  width: number;
+  height: number;
+  timeoutMs?: number;
+}): Promise<string | null> {
+  const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const apiToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
+  if (!accountId || !apiToken) return null;
+
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt: options.prompt.slice(0, 900),
+          num_steps: 4,
+          width: options.width,
+          height: options.height,
+        }),
+      },
+      options.timeoutMs ?? 45_000
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      success?: boolean;
+      result?: { image?: string };
+    };
+    const b64 = data?.result?.image;
+    if (typeof b64 === "string" && b64.length > 100) {
+      return `data:image/jpeg;base64,${b64}`;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+

@@ -102,6 +102,7 @@ import {
   type EvolutionRecord,
 } from "../utils/dailyEvolutionClient.ts";
 import { getRankInfo, loadStormRank, saveStormRank } from "../utils/gameRank.ts";
+import { fetchAndComposeFreePhoto } from "../utils/freePhoto.ts";
 import { getTimeGreetingParts, useCurrentTime } from "../utils/greeting.ts";
 import {
   addMemoryItem,
@@ -247,8 +248,8 @@ export function WorkspacePage({
   const [webSearch, setWebSearch] = useState(false);
   const [depth, setDepth] = useState<"fast" | "deep">("fast");
   const [imageMode, setImageMode] = useState(false);
-  const [imageFormat, setImageFormat] = useState<"svg" | "raster">("svg");
-  const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("16:9");
+  const [imageFormat, setImageFormat] = useState<"free_photo" | "svg" | "raster">("free_photo");
+  const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("3:4");
   const [responseLength, setResponseLength] = useState<
     "short" | "balanced" | "detailed"
   >("balanced");
@@ -881,7 +882,7 @@ export function WorkspacePage({
     targetMode: ChatMode;
     targetWebSearch: boolean;
     targetAspectRatio: ImageAspectRatio;
-    targetImageFormat?: "raster" | "svg";
+    targetImageFormat?: "raster" | "svg" | "free_photo";
     targetAttachment?: ChatAttachment | null;
     targetTextFile?: TextFileAttachment | null;
     skipAddingUserMessage?: boolean;
@@ -1022,17 +1023,42 @@ export function WorkspacePage({
           body: JSON.stringify({
             prompt: displayPrompt,
             aspect_ratio: options.targetAspectRatio,
-            format: options.targetImageFormat || "svg",
+            format: options.targetImageFormat || "free_photo",
             lang: profile.uiLang,
           }),
           signal: controller.signal,
         });
         const data = (await res.json()) as {
+          mode?: "free_photo";
+          photoUrl?: string;
+          enhancedPrompt?: string;
+          overlayTitle?: string;
+          overlaySubtitle?: string;
           image?: string;
           text?: string;
           detail?: string;
         };
-        if (!res.ok || !data.image) {
+        if (!res.ok) {
+          throw new Error(
+            data.detail ||
+              (isSi
+                ? "රූපය සෑදිය නොහැක."
+                : "Unable to generate image right now.")
+          );
+        }
+        let finalImage = data.image || "";
+        if (data.mode === "free_photo" && data.photoUrl) {
+          const composed = await fetchAndComposeFreePhoto({
+            photoUrl: data.photoUrl,
+            enhancedPrompt: data.enhancedPrompt || displayPrompt,
+            overlayTitle: data.overlayTitle,
+            overlaySubtitle: data.overlaySubtitle,
+            isSi,
+            signal: controller.signal,
+          });
+          finalImage = composed.imageDataUrl;
+        }
+        if (!finalImage) {
           throw new Error(
             data.detail ||
               (isSi
@@ -1046,7 +1072,7 @@ export function WorkspacePage({
           content:
             data.text ||
             (isSi ? "ඔයාගේ රූපය සූදානම්!" : "Your image is ready."),
-          image: data.image,
+          image: finalImage,
           imagePrompt: displayPrompt,
           kind: "image",
           createdAt: Date.now(),
@@ -1410,7 +1436,7 @@ export function WorkspacePage({
 
   const handleRetryErrorMessage = (
     errorMsg: ChatMessage,
-    formatOverride?: "raster" | "svg"
+    formatOverride?: "raster" | "svg" | "free_photo"
   ) => {
     if (!activeConversation || !errorMsg.retryPayload) return;
     const withoutError = activeConversation.messages.filter(
@@ -3305,30 +3331,30 @@ export function WorkspacePage({
                       <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-[#070b14]">
                         <button
                           type="button"
-                          onClick={() => setImageFormat("svg")}
+                          onClick={() => setImageFormat("free_photo")}
+                          title={
+                            isSi
+                              ? "නොමිලේ High-Quality photorealistic AI රූප සහ සිංහල පෝස්ටර්"
+                              : "Free high-quality photorealistic AI photos & Sinhala posters"
+                          }
                           className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                            imageFormat === "svg"
+                            imageFormat === "free_photo"
                               ? "bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950"
                               : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
                           }`}
                         >
-                          Free Art
+                          AI Photo (Free)
                         </button>
                         <button
                           type="button"
-                          onClick={() => setImageFormat("raster")}
-                          title={
-                            isSi
-                              ? "Photorealistic AI Photo සඳහා billing සක්‍රීය කළ Gemini API Key එකක් අවශ්‍යයි"
-                              : "Photorealistic AI Photo requires a billing-enabled Gemini API key"
-                          }
+                          onClick={() => setImageFormat("svg")}
                           className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                            imageFormat === "raster"
+                            imageFormat === "svg"
                               ? "bg-slate-900 text-white dark:bg-slate-700"
                               : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
                           }`}
                         >
-                          Pro Photo (Paid)
+                          Vector Art
                         </button>
                       </div>
                       <div className="flex items-center gap-1">
@@ -3347,13 +3373,6 @@ export function WorkspacePage({
                           </button>
                         ))}
                       </div>
-                      {imageFormat === "raster" && (
-                        <span className="text-[11px] text-amber-700 dark:text-amber-300">
-                          {isSi
-                            ? "නොමිලේ සැකසුමට Free Art (HD PNG/SVG) භාවිත කරන්න."
-                            : "Free tier supports Free Art (HD PNG/SVG)."}
-                        </span>
-                      )}
                     </div>
                   )}
                 </div>

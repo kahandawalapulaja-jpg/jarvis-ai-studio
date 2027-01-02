@@ -1,15 +1,20 @@
 import {
   VALID_ASPECT_RATIOS,
+  buildFreePhotoPromptPayload,
+  buildPollinationsImageUrl,
   buildSvgArtworkPayload,
   callGeminiModelsWithFallback,
   consumeRateLimit,
   createRequestId,
+  getFreePhotoDimensions,
   getFriendlyError,
   loadAiConfig,
   logEvent,
+  parseEnhancedPhotoJson,
   recordMetric,
   resolveUiLang,
   sanitizeSvgArtwork,
+  tryCloudflareFreeFluxImage,
 } from "./_lib/aiReliability.js";
 
 interface ServerlessReq {
@@ -94,13 +99,15 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     typeof rawBody.aspect_ratio === "string" ? rawBody.aspect_ratio : "1:1";
   const aspectRatio = VALID_ASPECT_RATIOS.has(rawAspect) ? rawAspect : "1:1";
 
+  const wantFreePhoto = rawBody.format === "free_photo";
   const wantSvg = rawBody.format === "svg";
   const ip = getClientIp(req);
-  const dailyCap = wantSvg
-    ? Math.max(config.rateLimits.imagePerDay, 25)
-    : config.rateLimits.imagePerDay;
+  const dailyCap =
+    wantSvg || wantFreePhoto
+      ? Math.max(config.rateLimits.imagePerDay, 30)
+      : config.rateLimits.imagePerDay;
   const imgLimit = consumeRateLimit(
-    wantSvg ? "image_svg_day" : "image_day",
+    wantFreePhoto ? "image_free_photo_day" : wantSvg ? "image_svg_day" : "image_day",
     ip,
     86_400_000,
     dailyCap
@@ -122,6 +129,91 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
           ? `දිනකට එක් ජාලයකින් ${wantSvg ? "Vector Art" : "රූප"} ${dailyCap}ක් පමණයි. හෙට නැවත උත්සාහ කරන්න.`
           : `Daily ${wantSvg ? "vector art" : "image"} limit reached (${dailyCap}/day). Please try again tomorrow.`,
       code: "rate_limit",
+      requestId,
+    });
+    return;
+  }
+
+  if (wantFreePhoto) {
+    const rawMood =
+      typeof rawBody.mood === "string" ? rawBody.mood.trim().toLowerCase() : undefined;
+    const dims = getFreePhotoDimensions(aspectRatio);
+    let enhanced = parseEnhancedPhotoJson("", prompt);
+    const enhanceRes = await callGeminiModelsWithFallback({
+      models: [config.primaryModel, ...config.fallbackModels],
+      apiKey: config.geminiApiKey,
+      buildPayload: () => buildFreePhotoPromptPayload(prompt, aspectRatio, rawMood),
+      timeoutMs: Math.min(config.chatTimeoutMs, 18_000),
+      maxRetries: 2,
+      requestId,
+      route: "chat",
+      webSearch: false,
+      secrets,
+    });
+    if (enhanceRes.ok) {
+      const rawJsonText = (enhanceRes.data.candidates?.[0]?.content?.parts || [])
+        .map((p) => p.text || "")
+        .join("\n");
+      enhanced = parseEnhancedPhotoJson(rawJsonText, prompt);
+    }
+
+    const cfImage = await tryCloudflareFreeFluxImage({
+      prompt: enhanced.enhancedPrompt,
+      width: dims.width,
+      height: dims.height,
+    });
+    if (cfImage) {
+      recordMetric({
+        route: "image",
+        ok: true,
+        provider: "cloudflare-flux",
+        model: "flux-1-schnell",
+        latencyMs: Date.now() - requestStart,
+      });
+      res.status(200).json({
+        image: cfImage,
+        format: "raster",
+        enhancedPrompt: enhanced.enhancedPrompt,
+        overlayTitle: enhanced.overlayTitle,
+        overlaySubtitle: enhanced.overlaySubtitle,
+        text:
+          uiLang === "si"
+            ? "ඔබේ High-Quality AI රූපය සූදානම්!"
+            : "Your high-quality AI photo is ready.",
+        model: "flux-1-schnell",
+        requestId,
+      });
+      return;
+    }
+
+    const seed = Math.floor(Math.random() * 1_000_000_000);
+    const photoUrl = buildPollinationsImageUrl(
+      enhanced.enhancedPrompt,
+      dims.width,
+      dims.height,
+      seed
+    );
+    recordMetric({
+      route: "image",
+      ok: true,
+      provider: "pollinations-flux",
+      model: "flux",
+      latencyMs: Date.now() - requestStart,
+    });
+    res.status(200).json({
+      mode: "free_photo",
+      photoUrl,
+      width: dims.width,
+      height: dims.height,
+      seed,
+      enhancedPrompt: enhanced.enhancedPrompt,
+      overlayTitle: enhanced.overlayTitle,
+      overlaySubtitle: enhanced.overlaySubtitle,
+      text:
+        uiLang === "si"
+          ? "ඔබේ High-Quality AI රූපය සූදානම්!"
+          : "Your high-quality AI photo is ready.",
+      model: "flux-free",
       requestId,
     });
     return;
