@@ -58,8 +58,8 @@ export function FeaturesPage({ uiLang, onNavigate }: PageProps) {
       icon: ImageIcon,
       title: isSi ? "05. Art & Image Studio" : "05. Art & Image Studio",
       body: isSi
-        ? "නොමිලේම layered Vector Posters, Logos සහ Illustrations හදලා 2× High-Res PNG හෝ SVG ලෙස බාගත කරන්න. අමතරව billing සක්‍රීය API key එකකින් AI Photo mode ද ලබාගත හැක."
-        : "Create free layered vector posters, logos, and illustrations across 4 aspect ratios, 6 styles, and 6 color moods — export instantly as 2× PNG or SVG. Optional AI Photo mode works with a billing-enabled key.",
+        ? "නොමිලේම High-Quality AI Photos, රන්වන් සිංහල greeting posters සහ layered Vector Art (SVG/PNG) සාදාගන්න — 1:1, 3:4, 4:5, 16:9, 4:3 සහ 9:16 ප්‍රමාණ 6කින් 2× HD PNG හෝ SVG ලෙස බාගත කරන්න."
+        : "Generate free photorealistic AI photos, golden Sinhala/English greeting posters, and layered Vector Art across 6 aspect ratios (1:1, 3:4, 4:5, 16:9, 4:3, 9:16) with crisp HD PNG and SVG downloads.",
     },
     {
       icon: Mic,
@@ -342,17 +342,17 @@ export function PrivacyPage({ uiLang }: PageProps) {
       <div className="mt-6 space-y-5 sinhala-text text-sm text-slate-700 dark:text-slate-300">
         <p>
           {isSi
-            ? "JARVIS AI ඔබේ පෞද්ගලිකත්වයට ප්‍රමුඛත්වය දෙයි. ඔබේ නම, memory සටහන්, theme/language තේරීම් සහ සියලුම කතාබහ සුරැකෙන්නේ ඔබේ browser එකේ local storage එකේ පමණයි."
-            : "JARVIS AI is designed to minimize stored personal data. Your display name, memory notes, theme/language preferences, and chat history stay inside your own browser's local storage."}
+            ? "JARVIS AI ඔබේ පෞද්ගලිකත්වයට ප්‍රමුඛත්වය දෙයි. Google හෝ Email ගිණුමෙන් පිවිසෙන විට ඔබේ නම, පෞද්ගලික මතකය (memory), language/theme තේරීම් සහ ක්‍රීඩා ජයග්‍රහණ Firebase Firestore තුළ ඔබේ ගිණුමට පමණක් පෞද්ගලිකව සුරැකේ. ඔබේ කතාබහ ඉතිහාසය ඔබේ browser එකේ local storage එකේම පවතී."
+            : "JARVIS AI prioritizes your privacy. When you sign in with Google or Email, your profile name, memory notes, language/theme preferences, and game progress sync privately to your own account via Firebase Firestore. Conversation transcripts remain in your browser's local storage."}
         </p>
         <p>
           {isSi
-            ? "ඔබ පණිවිඩයක් යවන විට, පිළිතුර ලබා ගැනීම සඳහා පමණක් එය ආරක්ෂිතව අපගේ server එක හරහා Google Gemini API (හෝ configured backup provider) වෙත යැවේ. API keys සේවාදායකයේ පමණක් පවතී."
-            : "When you send a prompt or photo, it is forwarded securely through our server to Google Gemini (or an optional backup provider configured by the host) solely to generate your reply. Prompts, images, and API keys are never written to server logs."}
+            ? "ඔබ පණිවිඩයක් යවන විට, පිළිතුර ලබා ගැනීම සඳහා පමණක් එය ආරක්ෂිතව අපගේ server එක හරහා Google Gemini API වෙත යැවේ. නොමිලේ AI Photo රූප සෑදීමේදී වැඩිදියුණු කළ prompt එක ඔබේ browser එකෙන්ම FLUX රූප සේවාව වෙත යැවේ. API keys සේවාදායකයේ පමණක් පවතී."
+            : "When you send a prompt or photo, it is forwarded securely through our server to Google Gemini solely to generate your reply. Free AI Photo generation fetches your enhanced prompt directly from your browser via FLUX image services. Prompts and API keys are never written to server logs."}
         </p>
         <p>
           {isSi
-            ? "Passwords, බැංකු තොරතුරු, ජාතික හැඳුනුම්පත් අංක හෝ API keys කිසිවිටෙක chat එකේ හෝ memory කොටසේ ඇතුළත් නොකරන්න. Settings පිටුවෙන් ඕනෑම වේලාවක ඔබේ සියලු දත්ත මකා දැමිය හැක."
+            ? "Passwords, බැංකු තොරතුරු, ජාතික හැඳුනුම්පත් අංක හෝ API keys කිසිවිටෙක chat එකේ හෝ memory කොටසේ ඇතුළත් නොකරන්න. Settings පිටුවෙන් ඕනෑම වේලාවක ඔබේ සියලු දත්ත export හෝ මකා දැමිය හැක."
             : "Please never enter passwords, banking details, or API keys into prompts or memory notes. You can export or permanently delete all local data anytime from Settings."}
         </p>
       </div>

@@ -44,6 +44,7 @@ import {
   fetchLatestEvolution,
   type EvolutionRecord,
 } from "../utils/dailyEvolutionClient.ts";
+import { fetchAndComposeFreePhoto } from "../utils/freePhoto.ts";
 import { getTimeGreetingParts, useCurrentTime } from "../utils/greeting.ts";
 
 interface LandingPageProps {
@@ -83,7 +84,7 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [dailyDrop, setDailyDrop] = useState<EvolutionRecord | null>(null);
   const [backdropPrompt, setBackdropPrompt] = useState(BACKDROP_PRESETS[0].prompt);
-  const [backdropFormat, setBackdropFormat] = useState<"svg" | "raster">("svg");
+  const [backdropFormat, setBackdropFormat] = useState<"svg" | "free_photo">("svg");
   const [backdropBusy, setBackdropBusy] = useState(false);
   const [backdropFeedback, setBackdropFeedback] = useState<{
     kind: "ok" | "error";
@@ -143,11 +144,34 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
         }),
       });
       const payload = (await response.json().catch(() => ({}))) as {
+        mode?: "free_photo";
+        photoUrl?: string;
+        enhancedPrompt?: string;
         image?: string;
         detail?: string;
         code?: string;
       };
-      if (!response.ok || !payload.image) {
+      if (!response.ok) {
+        setBackdropFeedback({
+          kind: "error",
+          text:
+            payload.detail ||
+            (isSi
+              ? "දැනට අලුත් background එකක් සාදාගත නොහැකි වුණා. මොහොතකින් නැවත උත්සාහ කරන්න."
+              : "Could not create a custom backdrop right now. Please try again in a moment."),
+        });
+        return;
+      }
+      let finalDataUrl = payload.image || "";
+      if (payload.mode === "free_photo" && payload.photoUrl) {
+        const result = await fetchAndComposeFreePhoto({
+          photoUrl: payload.photoUrl,
+          enhancedPrompt: payload.enhancedPrompt || cleanPrompt,
+          isSi,
+        });
+        finalDataUrl = result.imageDataUrl;
+      }
+      if (!finalDataUrl) {
         setBackdropFeedback({
           kind: "error",
           text:
@@ -159,9 +183,9 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
         return;
       }
       const record: CustomBackdropRecord = {
-        dataUrl: payload.image,
+        dataUrl: finalDataUrl,
         prompt: cleanPrompt,
-        format: backdropFormat,
+        format: backdropFormat === "svg" ? "svg" : "raster",
         createdAt: new Date().toISOString(),
       };
       const saved = saveCustomBackdrop(record);
@@ -710,9 +734,9 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setBackdropFormat("raster")}
+                      onClick={() => setBackdropFormat("free_photo")}
                       className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium ${
-                        backdropFormat === "raster"
+                        backdropFormat === "free_photo"
                           ? "bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-white"
                           : "text-slate-600 dark:text-slate-400"
                       }`}

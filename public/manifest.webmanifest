@@ -2,7 +2,7 @@
   "id": "/",
   "name": "JARVIS AI",
   "short_name": "JARVIS AI",
-  "description": "Sinhala and English AI assistant from Sri Lanka for chat, coding, study, writing, web search, and image creation. Created by Pulaja Kahandawala.",
+  "description": "Sinhala and English AI platform by Pulaja Kahandawala from Sri Lanka for chat, coding, live web search, free AI photos, Sinhala greeting posters, and 6 original browser games.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -34,7 +34,7 @@
     {
       "name": "New Chat",
       "short_name": "Chat",
-      "url": "/",
+      "url": "/app",
       "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
     },
     {
