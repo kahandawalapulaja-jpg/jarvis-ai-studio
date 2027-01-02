@@ -1798,7 +1798,7 @@ export function buildFreePhotoPromptPayload(
     system_instruction: {
       parts: [
         {
-          text: `You are an expert AI art director preparing prompts for a photorealistic FLUX image generator.
+          text: `You are an award-winning AI art director writing prompts for flagship photorealistic image generators (Z-Image-Turbo and FLUX.1-schnell).
 Convert the user's request (which may be in Sinhala, Singlish, or English) into strict JSON with exactly these 3 keys:
 {
   "enhancedPrompt": "...",
@@ -1806,7 +1806,12 @@ Convert the user's request (which may be in Sinhala, Singlish, or English) into 
   "overlaySubtitle": "..."
 }
 Rules:
-1. "enhancedPrompt": Write a vivid, ultra-detailed English description (45-95 words) suitable for a breathtaking photorealistic or cinematic digital-painting image. Include lighting (golden rays, volumetric glow, bokeh, soft shadows), rich textures, depth of field, atmospheric background, and Sri Lankan cultural accuracy where relevant. IMPORTANT: Explicitly describe NO text, NO letters, NO words, NO logos, NO watermark inside the image itself (because text will be overlaid separately in razor-sharp fonts).${paletteHint}
+1. "enhancedPrompt": Write a vivid, razor-sharp, ultra-detailed English description (55-105 words) for a breathtaking photorealistic or cinematic 8K editorial image.
+   - Ignore filler command phrases like "give me a photo", "make an image", "draw", "photo ekak hadanna", "mata photo ekak denna".
+   - If the subject is "JARVIS" or "JARVIS AI", depict a breathtaking futuristic holographic glowing cyan-and-gold spherical AI neural core floating above a sleek obsidian glass command desk in a dark architectural studio with intricate holographic rings, volumetric light rays, realistic reflections, crisp depth of field — NOT a generic human face.
+   - If the user's prompt is vague with no clear subject, invent an awe-inspiring cinematic subject (e.g., dramatic futuristic Sri Lankan skyline or serene golden sunrise over misty emerald mountains).
+   - Include camera craft (sharp focus, crisp micro-detail, volumetric lighting, rich textures, natural shadows, depth of field) and Sri Lankan cultural authenticity where relevant.
+   - IMPORTANT: Explicitly end with "ultra-sharp focus, crisp detail, no text, no letters, no words, no logos, no watermark" so typography can be overlaid separately in razor-sharp fonts.${paletteHint}
 2. "overlayTitle": If the user asks for a greeting card, poster, banner, birthday/new year wish, or quotes specific text (in Sinhala or English), put the short crisp main headline here (e.g., "2027 සුබ නව වසරක් වේවා!"). Otherwise leave "".
 3. "overlaySubtitle": If the user asks for a greeting card/poster wish, put a short warm blessing/subline (max 10 words, matching the user's language). Otherwise leave "".
 Output ONLY raw valid JSON, no markdown fences.`,
@@ -1840,12 +1845,18 @@ export function parseEnhancedPhotoJson(
 } {
   const cleanFallback = fallbackPrompt
     .replace(/[\u0D80-\u0DFF]+/g, "")
+    .replace(
+      /\b(?:please|give me|create|generate|make|draw|show me|send me)\s+(?:a|an|me)?\s*(?:photo|picture|image|pic|art|wallpaper|poster)(?:\s+of)?\b/gi,
+      ""
+    )
     .replace(/\s+/g, " ")
     .trim();
-  const baseFallback =
-    cleanFallback.length >= 6
-      ? `${cleanFallback}, ultra-detailed photorealistic cinematic lighting, rich atmospheric depth, sharp focus, vibrant harmonious colors, no text, no letters, no watermark`
-      : "Serene Sri Lankan golden sunrise over misty mountains, glowing lotus flowers, warm volumetric sunlight, ultra-detailed cinematic digital painting, no text, no letters, no watermark";
+  const isJarvisPrompt = /\bjarvis(?:\s*ai)?\b/i.test(cleanFallback);
+  const baseFallback = isJarvisPrompt
+    ? "A breathtaking futuristic holographic glowing cyan-and-gold spherical AI neural core floating above a sleek obsidian glass command desk in a dark luxury sci-fi studio, intricate concentric light rings and glass refractions, dramatic volumetric light rays, crisp metallic reflections, shot on full-frame cinema lens, ultra-sharp focus, crisp detail, no text, no letters, no logos, no watermark"
+    : cleanFallback.length >= 6
+      ? `${cleanFallback}, ultra-detailed photorealistic editorial photography, cinematic volumetric lighting, rich atmospheric depth, natural textures, vibrant harmonious colors, ultra-sharp focus, crisp detail, no text, no letters, no logos, no watermark`
+      : "Serene Sri Lankan golden sunrise over misty emerald mountains, glowing blooming lotus flowers beside a tranquil reflective lake, warm volumetric sunlight rays, ultra-detailed photorealistic editorial photography, ultra-sharp focus, crisp detail, no text, no letters, no logos, no watermark";
 
   if (!rawText) {
     return {
@@ -1868,7 +1879,7 @@ export function parseEnhancedPhotoJson(
       >;
       const ep =
         typeof parsed.enhancedPrompt === "string"
-          ? parsed.enhancedPrompt.trim().slice(0, 750)
+          ? parsed.enhancedPrompt.trim().slice(0, 820)
           : "";
       const ot =
         typeof parsed.overlayTitle === "string"
@@ -1882,7 +1893,7 @@ export function parseEnhancedPhotoJson(
         return {
           enhancedPrompt: ep.toLowerCase().includes("no text")
             ? ep
-            : `${ep}, no text, no letters, no watermark`,
+            : `${ep}, ultra-sharp focus, crisp detail, no text, no letters, no logos, no watermark`,
           overlayTitle: ot,
           overlaySubtitle: os,
         };

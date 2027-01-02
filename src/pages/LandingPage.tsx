@@ -146,6 +146,9 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
       const payload = (await response.json().catch(() => ({}))) as {
         mode?: "free_photo";
         photoUrl?: string;
+        width?: number;
+        height?: number;
+        seed?: number;
         enhancedPrompt?: string;
         image?: string;
         detail?: string;
@@ -163,10 +166,13 @@ export function LandingPage({ uiLang, onNavigate }: LandingPageProps) {
         return;
       }
       let finalDataUrl = payload.image || "";
-      if (payload.mode === "free_photo" && payload.photoUrl) {
+      if (payload.mode === "free_photo" && (payload.enhancedPrompt || payload.photoUrl)) {
         const result = await fetchAndComposeFreePhoto({
           photoUrl: payload.photoUrl,
           enhancedPrompt: payload.enhancedPrompt || cleanPrompt,
+          width: payload.width,
+          height: payload.height,
+          seed: payload.seed,
           isSi,
         });
         finalDataUrl = result.imageDataUrl;

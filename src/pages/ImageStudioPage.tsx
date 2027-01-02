@@ -251,6 +251,9 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
       const data = (await res.json()) as {
         mode?: "free_photo";
         photoUrl?: string;
+        width?: number;
+        height?: number;
+        seed?: number;
         enhancedPrompt?: string;
         overlayTitle?: string;
         overlaySubtitle?: string;
@@ -274,7 +277,7 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
       let finalFormat: "svg" | "raster" =
         data.format || (targetFormat === "svg" ? "svg" : "raster");
 
-      if (data.mode === "free_photo" && data.photoUrl) {
+      if (data.mode === "free_photo" && (data.enhancedPrompt || data.photoUrl)) {
         const chosenTitle =
           (overrideTitle !== undefined ? overrideTitle : posterText).trim() ||
           data.overlayTitle ||
@@ -286,6 +289,9 @@ export function ImageStudioPage({ uiLang }: ImageStudioPageProps) {
         const freeResult = await fetchAndComposeFreePhoto({
           photoUrl: data.photoUrl,
           enhancedPrompt: data.enhancedPrompt || clean,
+          width: data.width,
+          height: data.height,
+          seed: data.seed,
           overlayTitle: chosenTitle,
           overlaySubtitle: chosenSub,
           isSi,

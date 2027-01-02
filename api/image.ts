@@ -1,7 +1,6 @@
 import {
   VALID_ASPECT_RATIOS,
   buildFreePhotoPromptPayload,
-  buildPollinationsImageUrl,
   buildSvgArtworkPayload,
   callGeminiModelsWithFallback,
   consumeRateLimit,
@@ -187,22 +186,15 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     }
 
     const seed = Math.floor(Math.random() * 1_000_000_000);
-    const photoUrl = buildPollinationsImageUrl(
-      enhanced.enhancedPrompt,
-      dims.width,
-      dims.height,
-      seed
-    );
     recordMetric({
       route: "image",
       ok: true,
-      provider: "pollinations-flux",
-      model: "flux",
+      provider: "hf-zerogpu",
+      model: "z-image-turbo",
       latencyMs: Date.now() - requestStart,
     });
     res.status(200).json({
       mode: "free_photo",
-      photoUrl,
       width: dims.width,
       height: dims.height,
       seed,
@@ -211,9 +203,9 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
       overlaySubtitle: enhanced.overlaySubtitle,
       text:
         uiLang === "si"
-          ? "ඔබේ High-Quality AI රූපය සූදානම්!"
-          : "Your high-quality AI photo is ready.",
-      model: "flux-free",
+          ? "ඔබේ High-Quality AI රූපය සූදානම්! (Watermark රහිතයි)"
+          : "Your watermark-free AI photo is ready.",
+      model: "z-image-turbo-free",
       requestId,
     });
     return;

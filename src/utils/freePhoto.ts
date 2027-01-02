@@ -3,9 +3,61 @@ export interface FreePhotoResult {
   enhancedPrompt: string;
   overlayTitle: string;
   overlaySubtitle: string;
+  provider?: string;
 }
 
-const ALLOWED_POLLINATIONS_PREFIX = "https://image.pollinations.ai/prompt/";
+interface GradioEngineConfig {
+  id: string;
+  label: string;
+  origin: string;
+  callPath: string;
+  buildArgs: (prompt: string, width: number, height: number, seed: number) => unknown[];
+}
+
+/**
+ * Watermark-free, high-resolution, CORS-enabled ZeroGPU engines.
+ * Called directly from the user's browser so every visitor gets their own
+ * independent free GPU quota instead of colliding on a shared server IP.
+ */
+const FREE_WATERMARK_FREE_ENGINES: GradioEngineConfig[] = [
+  {
+    id: "z-image-turbo",
+    label: "Z-Image Turbo",
+    origin: "https://mrfakename-z-image-turbo.hf.space",
+    callPath: "/gradio_api/call/generate_image",
+    buildArgs: (prompt, width, height, seed) => [prompt, height, width, 9, seed, true],
+  },
+  {
+    id: "flux-1-schnell",
+    label: "FLUX.1 Schnell",
+    origin: "https://black-forest-labs-flux-1-schnell.hf.space",
+    callPath: "/gradio_api/call/infer",
+    buildArgs: (prompt, width, height, seed) => [prompt, seed, true, width, height, 4],
+  },
+  {
+    id: "z-image-realism",
+    label: "Z-Image Realism",
+    origin: "https://linoyts-z-image-turbo-realism.hf.space",
+    callPath: "/gradio_api/call/generate_image",
+    buildArgs: (prompt, width, height, seed) => [prompt, height, width, 10, seed, true],
+  },
+];
+
+function isAllowedImageUrl(url: string, allowedOrigin: string): boolean {
+  if (url.startsWith("data:image/")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && parsed.origin === allowedOrigin;
+  } catch {
+    return false;
+  }
+}
+
+function clampDim(value: number | undefined, fallback: number): number {
+  if (!value || !Number.isFinite(value)) return fallback;
+  const rounded = Math.round(value / 16) * 16;
+  return Math.max(512, Math.min(1024, rounded));
+}
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -16,24 +68,6 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     };
     reader.onerror = () => reject(new Error("Could not read image blob."));
     reader.readAsDataURL(blob);
-  });
-}
-
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new DOMException("Aborted", "AbortError"));
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      window.clearTimeout(timer);
-      reject(new DOMException("Aborted", "AbortError"));
-    };
-    signal?.addEventListener("abort", onAbort, { once: true });
   });
 }
 
@@ -98,7 +132,7 @@ export async function composePosterTextOverlay(
       ctx.fillStyle = grad;
       ctx.fillRect(0, scrimTop, w, h - scrimTop);
 
-      // Subtle ornamental golden top & bottom hairline accents
+      // Subtle ornamental golden hairline frame
       const padX = Math.round(w * 0.08);
       ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
       ctx.lineWidth = Math.max(2, Math.round(w * 0.003));
@@ -171,76 +205,217 @@ export async function composePosterTextOverlay(
   });
 }
 
-async function fetchPollinationsBlob(
-  photoUrl: string,
-  isSi: boolean,
-  signal?: AbortSignal
-): Promise<Blob> {
-  if (!photoUrl.startsWith(ALLOWED_POLLINATIONS_PREFIX)) {
-    throw new Error(
-      isSi ? "වලංගු නොවන රූප සබැඳියක්." : "Invalid image service URL."
-    );
+function createLinkedSignal(
+  parentSignal: AbortSignal | undefined,
+  timeoutMs: number
+): { signal: AbortSignal; cleanup: () => void } {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const onParentAbort = () => controller.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      controller.abort();
+    } else {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
   }
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      window.clearTimeout(timer);
+      parentSignal?.removeEventListener("abort", onParentAbort);
+    },
+  };
+}
 
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const res = await fetch(photoUrl, {
-      method: "GET",
+function extractImageUrlFromGradioData(rawJson: string): string | null {
+  try {
+    const parsed = JSON.parse(rawJson) as unknown;
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const first = parsed[0];
+    if (first && typeof first === "object") {
+      const url = (first as { url?: unknown }).url;
+      if (typeof url === "string" && url.trim()) return url.trim();
+    }
+  } catch {
+    // Ignore malformed event fragment
+  }
+  return null;
+}
+
+async function runGradioZeroGpuEngine(
+  engine: GradioEngineConfig,
+  prompt: string,
+  width: number,
+  height: number,
+  seed: number,
+  parentSignal?: AbortSignal
+): Promise<{ dataUrl?: string; quotaHit?: boolean; error?: string }> {
+  const { signal, cleanup } = createLinkedSignal(parentSignal, 42_000);
+  try {
+    const submitRes = await fetch(`${engine.origin}${engine.callPath}`, {
+      method: "POST",
       mode: "cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: engine.buildArgs(prompt, width, height, seed) }),
       signal,
     });
-    const contentType = (res.headers.get("content-type") || "").toLowerCase();
-
-    if (res.ok && contentType.startsWith("image/")) {
-      return await res.blob();
+    if (!submitRes.ok) {
+      return { error: `HTTP ${submitRes.status}` };
+    }
+    const submitJson = (await submitRes.json()) as { event_id?: string };
+    const eventId = submitJson?.event_id;
+    if (!eventId || !/^[a-zA-Z0-9_-]{8,128}$/.test(eventId)) {
+      return { error: "Missing event id" };
     }
 
-    if (res.status === 402 || res.status === 429) {
-      let msg = "";
-      try {
-        const json = (await res.json()) as { error?: { message?: string } };
-        msg = json?.error?.message || "";
-      } catch {
-        msg = "";
-      }
-      const match = msg.match(/Retry after\s+(\d+)\s*s/i);
-      const waitSec = match ? Number.parseInt(match[1], 10) : 20;
-      if (attempt === 1 && waitSec > 0 && waitSec <= 12) {
-        await sleep((waitSec + 1) * 1000, signal);
-        continue;
-      }
-      throw new Error(
-        isSi
-          ? `නොමිලේ AI Photo සීමාව නිසා තත්පර ${waitSec}ක් පමණ රැඳී නැවත උත්සාහ කරන්න.`
-          : `Free AI Photo cooldown active — please wait about ${waitSec}s and try again.`
-      );
+    const sseRes = await fetch(`${engine.origin}${engine.callPath}/${eventId}`, {
+      method: "GET",
+      mode: "cors",
+      headers: { Accept: "text/event-stream" },
+      signal,
+    });
+    if (!sseRes.ok || !sseRes.body) {
+      return { error: `SSE HTTP ${sseRes.status}` };
     }
 
-    throw new Error(
-      isSi
-        ? "නොමිලේ AI Photo සේවාව දැන් කාර්යබහුලයි. මොහොතකින් නැවත උත්සාහ කරන්න හෝ Vector Art භාවිත කරන්න."
-        : "Free AI Photo service is temporarily busy. Please retry shortly or use Free Vector Art."
-    );
+    const reader = sseRes.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    const sseState = {
+      currentEvent: "",
+      imageUrl: "" as string,
+      quotaHit: false,
+      streamError: "",
+    };
+
+    const handleLine = (rawLine: string) => {
+      const line = rawLine.trim();
+      if (!line) {
+        sseState.currentEvent = "";
+        return;
+      }
+      if (line.startsWith("event:")) {
+        sseState.currentEvent = line.slice(6).trim().toLowerCase();
+        return;
+      }
+      if (line.startsWith("data:")) {
+        const payload = line.slice(5).trim();
+        if (sseState.currentEvent === "complete") {
+          const found = extractImageUrlFromGradioData(payload);
+          if (found) sseState.imageUrl = found;
+        } else if (sseState.currentEvent === "error") {
+          sseState.streamError = payload;
+          if (/quota|exceeded|limit/i.test(payload)) {
+            sseState.quotaHit = true;
+          }
+        }
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        handleLine(line);
+        if (sseState.imageUrl || sseState.streamError) break;
+      }
+      if (sseState.imageUrl || sseState.streamError || sseState.quotaHit) break;
+    }
+    if (buffer.trim() && !sseState.imageUrl && !sseState.streamError) {
+      handleLine(buffer);
+    }
+
+    const resolvedUrl = sseState.imageUrl;
+    if (!resolvedUrl) {
+      return { quotaHit: sseState.quotaHit, error: sseState.streamError || "No image returned" };
+    }
+    if (!isAllowedImageUrl(resolvedUrl, engine.origin)) {
+      return { error: "Disallowed image origin" };
+    }
+    if (resolvedUrl.startsWith("data:image/")) {
+      return { dataUrl: resolvedUrl };
+    }
+
+    const imgRes = await fetch(resolvedUrl, { method: "GET", mode: "cors", signal });
+    const ct = (imgRes.headers.get("content-type") || "").toLowerCase();
+    if (!imgRes.ok || !ct.startsWith("image/")) {
+      return { error: `Image fetch HTTP ${imgRes.status}` };
+    }
+    const blob = await imgRes.blob();
+    const dataUrl = await blobToDataUrl(blob);
+    return { dataUrl };
+  } catch (err) {
+    if (parentSignal?.aborted) throw err;
+    return { error: err instanceof Error ? err.message : "Network error" };
+  } finally {
+    cleanup();
   }
-
-  throw new Error(
-    isSi ? "රූපය ලබාගැනීමට නොහැකි වුණා." : "Could not retrieve the generated image."
-  );
 }
 
 export async function fetchAndComposeFreePhoto(options: {
-  photoUrl: string;
+  photoUrl?: string;
   enhancedPrompt: string;
+  width?: number;
+  height?: number;
+  seed?: number;
   overlayTitle?: string;
   overlaySubtitle?: string;
   isSi: boolean;
   signal?: AbortSignal;
 }): Promise<FreePhotoResult> {
-  const blob = await fetchPollinationsBlob(
-    options.photoUrl,
-    options.isSi,
-    options.signal
-  );
-  const rawDataUrl = await blobToDataUrl(blob);
+  const width = clampDim(options.width, 768);
+  const height = clampDim(options.height, 1024);
+  const seed =
+    typeof options.seed === "number" && Number.isFinite(options.seed)
+      ? Math.max(0, Math.floor(options.seed))
+      : Math.floor(Math.random() * 1_000_000_000);
+  const prompt = options.enhancedPrompt.trim().slice(0, 820);
+
+  let rawDataUrl = "";
+  let usedProvider = "";
+  let sawQuota = false;
+
+  for (const engine of FREE_WATERMARK_FREE_ENGINES) {
+    if (options.signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    const attempt = await runGradioZeroGpuEngine(
+      engine,
+      prompt,
+      width,
+      height,
+      seed,
+      options.signal
+    );
+    if (attempt.dataUrl) {
+      rawDataUrl = attempt.dataUrl;
+      usedProvider = engine.label;
+      break;
+    }
+    if (attempt.quotaHit) {
+      sawQuota = true;
+    }
+  }
+
+  if (!rawDataUrl) {
+    if (sawQuota) {
+      throw new Error(
+        options.isSi
+          ? "ඔබේ ජාලයේ නොමිලේ HD AI Photo දෛනික සීමාව දැනට අවසන්. මඳක් පසුව නැවත උත්සාහ කරන්න — නැත්නම් Watermark රහිත 'Vector Art (Free)' දැන්ම භාවිත කරන්න!"
+          : "Your network's free HD AI Photo quota is temporarily reached. Please try again later, or use watermark-free Free Vector Art right now."
+      );
+    }
+    throw new Error(
+      options.isSi
+        ? "නොමිලේ HD AI Photo සේවාව දැනට කාර්යබහුලයි. තත්පර කිහිපයකින් නැවත උත්සාහ කරන්න හෝ Watermark රහිත 'Vector Art (Free)' භාවිත කරන්න."
+        : "Free HD AI Photo engines are busy right now. Please retry shortly or use watermark-free Free Vector Art."
+    );
+  }
+
   const finalTitle = (options.overlayTitle || "").trim();
   const finalSub = (options.overlaySubtitle || "").trim();
   const imageDataUrl =
@@ -250,8 +425,9 @@ export async function fetchAndComposeFreePhoto(options: {
 
   return {
     imageDataUrl,
-    enhancedPrompt: options.enhancedPrompt,
+    enhancedPrompt: prompt,
     overlayTitle: finalTitle,
     overlaySubtitle: finalSub,
+    provider: usedProvider,
   };
 }

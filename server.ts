@@ -9,7 +9,6 @@ import {
   VALID_MODES,
   buildFreePhotoPromptPayload,
   buildGeminiChatPayload,
-  buildPollinationsImageUrl,
   buildSvgArtworkPayload,
   callGeminiModelsWithFallback,
   callSecondaryProvider,
@@ -928,22 +927,15 @@ User memory: ${memory}`;
       }
 
       const seed = Math.floor(Math.random() * 1_000_000_000);
-      const photoUrl = buildPollinationsImageUrl(
-        enhanced.enhancedPrompt,
-        dims.width,
-        dims.height,
-        seed
-      );
       recordMetric({
         route: "image",
         ok: true,
-        provider: "pollinations-flux",
-        model: "flux",
+        provider: "hf-zerogpu",
+        model: "z-image-turbo",
         latencyMs: Date.now() - requestStart,
       });
       res.json({
         mode: "free_photo",
-        photoUrl,
         width: dims.width,
         height: dims.height,
         seed,
@@ -952,9 +944,9 @@ User memory: ${memory}`;
         overlaySubtitle: enhanced.overlaySubtitle,
         text:
           uiLang === "si"
-            ? "ඔබේ High-Quality AI රූපය සූදානම්!"
-            : "Your high-quality AI photo is ready.",
-        model: "flux-free",
+            ? "ඔබේ High-Quality AI රූපය සූදානම්! (Watermark රහිතයි)"
+            : "Your watermark-free AI photo is ready.",
+        model: "z-image-turbo-free",
         requestId,
       });
       return;

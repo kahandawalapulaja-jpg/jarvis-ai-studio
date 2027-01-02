@@ -1031,6 +1031,9 @@ export function WorkspacePage({
         const data = (await res.json()) as {
           mode?: "free_photo";
           photoUrl?: string;
+          width?: number;
+          height?: number;
+          seed?: number;
           enhancedPrompt?: string;
           overlayTitle?: string;
           overlaySubtitle?: string;
@@ -1047,10 +1050,13 @@ export function WorkspacePage({
           );
         }
         let finalImage = data.image || "";
-        if (data.mode === "free_photo" && data.photoUrl) {
+        if (data.mode === "free_photo" && (data.enhancedPrompt || data.photoUrl)) {
           const composed = await fetchAndComposeFreePhoto({
             photoUrl: data.photoUrl,
             enhancedPrompt: data.enhancedPrompt || displayPrompt,
+            width: data.width,
+            height: data.height,
+            seed: data.seed,
             overlayTitle: data.overlayTitle,
             overlaySubtitle: data.overlaySubtitle,
             isSi,
